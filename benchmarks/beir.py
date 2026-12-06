@@ -31,7 +31,7 @@ import time
 from collections import Counter
 from typing import Callable, Dict, List, Tuple
 
-from structurerag import StructureRAG
+from structurerag import StructureRAG, StructureReranker, CrossEncoderReranker
 
 DATASETS = {
     "scifact": {"corpus": "BeIR/SciFact", "qrels": "scifact"},
@@ -248,6 +248,19 @@ class StructureRagBeir:
         return [self._ids[int(r.feature_id[1:])] for r in results
                 if r.score > 0]
 
+    def rank_docs_with(self, reranker):
+        """Doc-level ranking + a reranking stage (shares the same index).
+
+        Over-fetches 3x TOP_K candidates, lets the reranker re-score them
+        against the full document text, keeps the top TOP_K.
+        """
+        def _rank(query: str) -> List[str]:
+            results = self._rag.search_documents(query, top_k=TOP_K * 3)
+            results = reranker.rerank(query, results, top_k=TOP_K)
+            return [self._ids[int(r.feature_id[1:])] for r in results
+                    if r.score > 0]
+        return _rank
+
     def _id_to_pos_inv(self, doc_id: str) -> int:
         return int(doc_id[1:])
 
@@ -291,6 +304,13 @@ def main() -> None:
 
         # Same index, document-level scoring; no additional index time.
         methods.append(("StructureRAG (doc-level)", rag.rank_docs, 0.0))
+
+        # Reranking stages over the doc-level candidate list (same index).
+        methods.append(("StructureRAG (doc+rule rerank)",
+                        rag.rank_docs_with(StructureReranker()), 0.0))
+        if dense_ok:  # cross-encoder needs sentence-transformers, same gate
+            methods.append(("StructureRAG (doc+cross-encoder)",
+                            rag.rank_docs_with(CrossEncoderReranker()), 0.0))
 
         if dense_ok:
             started = time.perf_counter()

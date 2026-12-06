@@ -653,6 +653,18 @@ class TestOptimizerEquivalence:
         assert [(r.feature_id, r.score) for r in a] == \
                [(r.feature_id, r.score) for r in b]
 
+    def test_numpy_and_python_paths_agree(self, monkeypatch):
+        """The vectorized scorer must be bit-identical to the Python loop."""
+        from structurerag.grounding import retriever as rmod
+        rag = self._rag()
+        expected = [(q, rag.search(q, top_k=10, fuzzy_threshold=0.0))
+                    for q in self.QUERIES]
+        monkeypatch.setattr(rmod, 'np', None)
+        for q, a in expected:
+            b = rag.search(q, top_k=10, fuzzy_threshold=0.0)
+            assert [(r.feature_id, r.score) for r in a] == \
+                   [(r.feature_id, r.score) for r in b], f"drift on {q!r}"
+
 
 # ── Document-level scoring ───────────────────────────────────────────────
 
@@ -775,3 +787,16 @@ class TestDocLevelScoring:
         b = rag.search_documents("grind size extraction", top_k=5)
         assert [(r.feature_id, r.score) for r in a] == \
                [(r.feature_id, r.score) for r in b]
+
+    def test_numpy_and_python_docs_agree(self, monkeypatch):
+        """Vectorized doc scoring must be bit-identical to the Python loop."""
+        from structurerag.grounding import retriever as rmod
+        rag = self._rag()
+        queries = ["coffee caffeine", "burr grinder", "tea temperature",
+                   "grind size extraction", "beans", "coffee tea grinder price"]
+        expected = [(q, rag.search_documents(q, top_k=5)) for q in queries]
+        monkeypatch.setattr(rmod, 'np', None)
+        for q, a in expected:
+            b = rag.search_documents(q, top_k=5)
+            assert [(r.feature_id, r.score) for r in a] == \
+                   [(r.feature_id, r.score) for r in b], f"drift on {q!r}"

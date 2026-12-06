@@ -16,6 +16,11 @@ from typing import List, Dict, Optional, Tuple, Any, Set, Iterable, Mapping, Uni
 from dataclasses import dataclass, field
 from collections import defaultdict
 
+try:  # optional fast path; the library stays fully functional without it
+    import numpy as np
+except ImportError:  # pragma: no cover
+    np = None
+
 from ..core.hsf import HolisticStructuralForm, CompositeFeature, ElementaryFeature
 from ..semantic import SemanticExpander, PhraseMatcher, create_default_expander, create_default_phrase_matcher
 
@@ -76,12 +81,28 @@ class InvertedIndex:
     doc_df: Dict[str, int] = field(default_factory=dict)
     num_docs: int = 0
     doc_avg_length: float = 0.0
+    # Canonical lowercase vocabulary: every tf dict and posting references one
+    # shared string object per word (megabytes saved on large corpora).
+    _vocab: Dict[str, str] = field(default_factory=dict)
+    # Optional numpy fast path (built lazily, only when numpy is importable):
+    # row tables mapping row index -> DocKey, per-row length arrays, and
+    # per-word (row_ids, tfs) arrays. Same math as the Python scorer.
+    rows: List[DocKey] = field(default_factory=list)
+    row_of: Dict[DocKey, int] = field(default_factory=dict)
+    dl_arr: Any = None
+    np_postings: Dict[str, Any] = field(default_factory=dict)
+    doc_rows: List[str] = field(default_factory=list)
+    doc_row_of: Dict[str, int] = field(default_factory=dict)
+    doc_dl_arr: Any = None
+    doc_np_postings: Dict[str, Any] = field(default_factory=dict)
     num_features: int = 0
     avg_feature_length: float = 0.0
     _built: bool = False
     _total_length: int = 0
     _idf_dirty: bool = True
     _doc_stats_dirty: bool = True
+    _np_dirty: bool = True
+    _dnp_dirty: bool = True
     _indexed_docs: Set[str] = field(default_factory=set)
 
     def build(self, documents: DocumentInput) -> None:
@@ -99,6 +120,17 @@ class InvertedIndex:
         self.num_docs = 0
         self.doc_avg_length = 0.0
         self._doc_stats_dirty = True
+        self._vocab.clear()
+        self.rows.clear()
+        self.row_of.clear()
+        self.dl_arr = None
+        self.np_postings.clear()
+        self.doc_rows.clear()
+        self.doc_row_of.clear()
+        self.doc_dl_arr = None
+        self.doc_np_postings.clear()
+        self._np_dirty = True
+        self._dnp_dirty = True
         self.num_features = 0
         self._total_length = 0
         self._indexed_docs.clear()
@@ -127,13 +159,15 @@ class InvertedIndex:
             self.feature_texts[key] = " ".join(words)
             self._total_length += len(words)
             self.num_features += 1
-            doc_tokens.extend(w.lower() for w in words)
 
             tf: Dict[str, int] = defaultdict(int)
             seen: Set[str] = set()
             for pos, word in enumerate(words):
-                w = word.lower()
+                lw = word.lower()
+                # Canonical string: all dicts share one object per word.
+                w = self._vocab.setdefault(lw, lw)
                 tf[w] += 1
+                doc_tokens.append(w)
                 self.index[w].append((key, pos))
                 if w not in seen:
                     self.doc_freq[w] = self.doc_freq.get(w, 0) + 1
@@ -156,6 +190,8 @@ class InvertedIndex:
             self.doc_df[w] = self.doc_df.get(w, 0) + 1
         self.num_docs += 1
         self._doc_stats_dirty = True
+        self._np_dirty = True
+        self._dnp_dirty = True
 
         self._finalize()
 
@@ -181,6 +217,49 @@ class InvertedIndex:
             return
         self.doc_avg_length = sum(self.doc_lengths.values()) / max(1, self.num_docs)
         self._doc_stats_dirty = False
+
+    def _ensure_np(self) -> None:
+        """Build row tables and per-word (row_ids, tfs) arrays for the
+        sentence-level numpy scorer. No-op when numpy is unavailable."""
+        if np is None or not self._np_dirty:
+            return
+        self.rows = list(self.feature_lengths.keys())
+        self.row_of = {k: i for i, k in enumerate(self.rows)}
+        self.dl_arr = np.array([self.feature_lengths[k] for k in self.rows],
+                               dtype=np.float64)
+        self.np_postings = {}
+        for word, entries in self.index.items():
+            counts: Dict[DocKey, int] = {}
+            for key, _ in entries:
+                counts[key] = counts.get(key, 0) + 1
+            n = len(counts)
+            ids = np.fromiter((self.row_of[k] for k in counts),
+                              dtype=np.int64, count=n)
+            tfs = np.fromiter(counts.values(), dtype=np.float64, count=n)
+            self.np_postings[word] = (ids, tfs)
+        self._np_dirty = False
+
+    def _ensure_doc_np(self) -> None:
+        """Row tables + arrays for the document-level numpy scorer."""
+        if np is None or not self._dnp_dirty:
+            return
+        self.doc_rows = list(self.doc_lengths.keys())
+        self.doc_row_of = {d: i for i, d in enumerate(self.doc_rows)}
+        self.doc_dl_arr = np.array([self.doc_lengths[d] for d in self.doc_rows],
+                                   dtype=np.float64)
+        self.doc_np_postings = {}
+        per_word: Dict[str, Tuple[List[int], List[float]]] = {}
+        for doc_id, tf_map in self.doc_tf.items():
+            row = self.doc_row_of[doc_id]
+            for word, tf in tf_map.items():
+                ids, tfs = per_word.setdefault(word, ([], []))
+                ids.append(row)
+                tfs.append(float(tf))
+        self.doc_np_postings = {
+            w: (np.array(ids, dtype=np.int64), np.array(tfs))
+            for w, (ids, tfs) in per_word.items()
+        }
+        self._dnp_dirty = False
 
     def _extract_words(self, feature: CompositeFeature,
                        hsf: HolisticStructuralForm) -> List[str]:
@@ -409,6 +488,9 @@ class StructureRetriever:
                         for term in set(original_terms)}
         avgdl_safe = max(1, self.inverted_index.avg_feature_length)
 
+        # Fast path: vectorized scoring (identical math and summation order).
+        np_scores = self._score_candidates_numpy(candidates, original_terms,
+                                                 alternatives, avgdl_safe)
         # Keys travel alongside results so identity is never re-derived from a
         # raw feature id, which would be ambiguous if ids ever collided.
         # rank_score is the raw BM25 sum: unbounded, order-exact. score is the
@@ -417,16 +499,25 @@ class StructureRetriever:
         # candidates die at the threshold, and content/path/metadata are pure
         # overhead for them. Stored negated so plain tuple sort = rank order.
         scored: List[Tuple[float, DocKey]] = []
-        for key in candidates:
-            if key not in self._sentences:
-                continue
+        if np_scores is not None:
+            for key, rank_score in np_scores.items():
+                if key not in self._sentences:
+                    continue
+                score = rank_score / (rank_score + 1.0)
+                if score < fuzzy_threshold:
+                    continue
+                scored.append((-rank_score, key))
+        else:
+            for key in candidates:
+                if key not in self._sentences:
+                    continue
 
-            rank_score = self._score_feature(original_terms, key, alternatives,
-                                             avgdl_safe)
-            score = rank_score / (rank_score + 1.0)  # monotonic, 0..1, order-preserving
-            if score < fuzzy_threshold:
-                continue
-            scored.append((-rank_score, key))
+                rank_score = self._score_feature(original_terms, key, alternatives,
+                                                 avgdl_safe)
+                score = rank_score / (rank_score + 1.0)  # monotonic, 0..1, order-preserving
+                if score < fuzzy_threshold:
+                    continue
+                scored.append((-rank_score, key))
 
         scored.sort()
         scored = scored[:retrieval_k]
@@ -514,30 +605,41 @@ class StructureRetriever:
             if df:
                 idf_of[term] = max(0.1, math.log((N - df + 0.5) / (df + 0.5) + 1))
 
+        # Over-retrieve when reranking so the reranker has more candidates.
+        retrieval_k = top_k * 3 if self.reranker else top_k
+
+        np_scores = self._score_docs_numpy(candidates, original_terms,
+                                           idf_of, max(1, avgdl))
         scored: List[Tuple[float, str]] = []
-        for doc_id in candidates:
-            tf_map = idx.doc_tf.get(doc_id)
-            if not tf_map:
-                continue
-            doc_len = idx.doc_lengths.get(doc_id, 0)
-            score = 0.0
-            for term in original_terms:
-                idf = idf_of.get(term)
-                if idf is None:  # term absent from every document
+        if np_scores is not None:
+            for doc_id, score in np_scores.items():
+                if score <= 0.0 or not idx.doc_tf.get(doc_id):
                     continue
-                tf = tf_map.get(term, 0)
-                if not tf:
+                scored.append((-score, doc_id))
+        else:
+            for doc_id in candidates:
+                tf_map = idx.doc_tf.get(doc_id)
+                if not tf_map:
                     continue
-                den = tf + k1 * (1 - b + b * doc_len / avgdl)
-                score += idf * (tf * (k1 + 1) / den)
-            if score <= 0.0:
-                continue
-            scored.append((-score, doc_id))
+                doc_len = idx.doc_lengths.get(doc_id, 0)
+                score = 0.0
+                for term in original_terms:
+                    idf = idf_of.get(term)
+                    if idf is None:  # term absent from every document
+                        continue
+                    tf = tf_map.get(term, 0)
+                    if not tf:
+                        continue
+                    den = tf + k1 * (1 - b + b * doc_len / avgdl)
+                    score += idf * (tf * (k1 + 1) / den)
+                if score <= 0.0:
+                    continue
+                scored.append((-score, doc_id))
 
         scored.sort()
 
         results = []
-        for neg_score, doc_id in scored[:top_k]:
+        for neg_score, doc_id in scored[:retrieval_k]:
             score = -neg_score
             hsf = self.documents.get(doc_id)
             results.append(SearchResult(
@@ -547,7 +649,11 @@ class StructureRetriever:
                 path=[doc_id],
                 metadata={'document_id': doc_id},
             ))
-        return results
+
+        if self.reranker:
+            results = self.reranker.rerank(query, results, top_k=top_k)
+
+        return results[:top_k]
 
     def _document_text(self, doc_id: str,
                        hsf: Optional[HolisticStructuralForm]) -> str:
@@ -583,6 +689,88 @@ class StructureRetriever:
         return hits
 
     # ── Scoring ──────────────────────────────────────────────────────────
+
+    def _score_candidates_numpy(self, candidates: Set[DocKey],
+                                original_terms: List[str],
+                                alternatives: Dict[str, List[str]],
+                                avgdl_safe: float) -> Optional[Dict[DocKey, float]]:
+        """
+        Vectorized equivalent of the per-candidate loop in search().
+
+        Accumulates per-term contributions in query-term order, exactly like
+        the scalar scorer, so raw scores are bit-identical. Returns None when
+        numpy is unavailable (caller falls back to the Python loop).
+        """
+        if np is None:
+            return None
+        idx = self.inverted_index
+        idx._ensure_np()
+        n = len(idx.rows)
+        if n == 0:
+            return {}
+
+        k1 = 1.5
+        b = 0.75
+        # Elementwise identical to the scalar den's k1*(1 - b + b*dl/avgdl).
+        norm = k1 * ((1.0 - b) + (b * idx.dl_arr) / avgdl_safe)
+        score = np.zeros(n)
+        matched = np.zeros(n, dtype=bool)
+        empty = (np.empty(0, dtype=np.int64), np.empty(0))
+
+        for term in original_terms:
+            matched[:] = False
+            ids, tfs = idx.np_postings.get(term, empty)
+            if ids.size:
+                score[ids] += idx.idf.get(term, 0.1) * (
+                    (tfs * (k1 + 1.0)) / (tfs + norm[ids]))
+                matched[ids] = True
+            for alt in alternatives.get(term, ()):
+                ids, tfs = idx.np_postings.get(alt, empty)
+                if not ids.size:
+                    continue
+                sel = ~matched[ids]
+                if not sel.any():
+                    continue
+                ids, tfs = ids[sel], tfs[sel]
+                score[ids] += idx.idf.get(alt, 0.1) * (
+                    (tfs * (k1 + 1.0)) / (tfs + norm[ids])) * 0.9
+                matched[ids] = True
+
+        row_of = idx.row_of
+        return {key: float(score[row_of[key]])
+                for key in candidates if key in row_of}
+
+    def _score_docs_numpy(self, candidates: Set[str],
+                          original_terms: List[str],
+                          idf_of: Dict[str, float],
+                          avgdl_safe: float) -> Optional[Dict[str, float]]:
+        """Vectorized equivalent of the per-doc loop in search_documents()."""
+        if np is None:
+            return None
+        idx = self.inverted_index
+        idx._ensure_doc_np()
+        n = len(idx.doc_rows)
+        if n == 0:
+            return {}
+
+        k1 = 1.5
+        b = 0.75
+        norm = k1 * ((1.0 - b) + (b * idx.doc_dl_arr) / avgdl_safe)
+        score = np.zeros(n)
+        empty = (np.empty(0, dtype=np.int64), np.empty(0))
+
+        for term in original_terms:  # term order preserved: sum is exact
+            idf = idf_of.get(term)
+            if idf is None:
+                continue
+            ids, tfs = idx.doc_np_postings.get(term, empty)
+            if not ids.size:
+                continue
+            score[ids] += idf * ((tfs * (k1 + 1.0)) / (tfs + norm[ids]))
+
+        row_of = idx.doc_row_of
+        return {doc_id: float(score[row_of[doc_id]])
+                for doc_id in candidates if doc_id in row_of}
 
     def _score_feature(self, query_terms: List[str], key: DocKey,
                        alternatives: Optional[Dict[str, List[str]]] = None,

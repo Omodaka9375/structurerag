@@ -162,14 +162,18 @@ Two benchmarks, two questions.
 
 | Method | SciFact nDCG@10 | SciFact Rec@100 | ms/query |
 |--------|----------------:|----------------:|---------:|
-| BM25 (textbook) | 68.5% | 91.4% | 39 |
-| **StructureRAG (doc-level)** | **69.0%** | **91.9%** | **23** |
-| StructureRAG (sentence + max-agg) | 58.5% | 89.1% | 50 |
-| Dense MiniLM | 63.7% | 92.8% | 14 |
+| BM25 (textbook) | 68.5% | 91.4% | 24 |
+| **StructureRAG (doc-level)** | **69.0%** | **91.9%** | **11** |
+| StructureRAG (sentence + max-agg) | 58.5% | 89.1% | 23 |
+| StructureRAG (doc + cross-encoder) | 67.8% | 92.4% | 905 |
+| Dense MiniLM | 63.7% | 92.8% | 9 |
 
-(SciFact/NFCorpus, 200 queries, all methods in one harness run. Full numbers in
-`benchmarks/doc_level_speed.txt`; optimization history in
-`benchmarks/baseline_speed.txt` / `final_speed.txt`.)
+(SciFact/NFCorpus, 200 queries, all methods in one harness run with numpy
+vectorized scoring; full tables incl. reranker rows in `benchmarks/beir_full.txt`,
+history in `benchmarks/baseline_speed.txt` / `final_speed.txt` /
+`doc_level_speed.txt`. TREC-COVID (171k docs) is out of scope for this
+machine: indexing it exhausted RAM, grew the pagefile until the system disk
+filled, and crashed the host. Do not attempt on 32GB.)
 
 **The sentence-aggregation gap is closed** (2026-12-06): `search_documents()`
 ranks whole documents with textbook Okapi BM25 where a document's tf is the
@@ -183,10 +187,23 @@ scoring is pinned by `TestDocLevelScoring` in `tests/test_regression.py`
 (order + scores vs from-scratch textbook math, aggregates vs the sentence
 index).
 
-The two speed passes (per-sentence text/tf/idf caching, lazy idf, survivor-only
-result construction, eager-default and genexpr fixes) are pinned by
-`TestOptimizerEquivalence`: order and scores equal the uncached reference math.
-Home benchmark: 0.10 ms/q (textbook BM25: 0.09).
+**Reranking findings (BEIR, doc-level candidates, over-fetch 3x):** the
+rule-based `StructureReranker` is actively harmful on documents (37.4 nDCG@10
+on SciFact vs 69.0 without; 31.3 on NFCorpus) — its phrase/coverage heuristics
+were built for sentence-sized passages. The `CrossEncoderReranker` is a wash
+on SciFact (67.8, slightly below doc-level alone) and the best method on
+NFCorpus (38.5, above textbook BM25's 35.1 and dense's 34.4) at 40-65x the
+query cost. Default recommendation: no reranker.
+
+**numpy fast path:** when numpy is importable, both scorers run on per-word
+(row_ids, tf) arrays with summation order preserved, so raw scores are
+bit-identical to the pure-Python path (pinned by
+`TestOptimizerEquivalence`/`TestDocLevelScoring` numpy-vs-Python tests).
+numpy is optional; without it the library falls back to the Python loop.
+
+The three speed passes are pinned by `TestOptimizerEquivalence`: order and
+scores equal the uncached reference math. Home benchmark: 0.10 ms/q
+(textbook BM25: 0.09).
 
 **Home benchmark** (`benchmarks/benchmark.py`, 48 sentences / 6 topics / 38 queries):
 

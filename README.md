@@ -165,10 +165,10 @@ nDCG@10 / Recall@100, against the same baselines:
 
 | SciFact | nDCG@10 | Recall@100 | ms/query |
 |---------|-------:|-----------:|---------:|
-| BM25 (textbook) | 68.5% | 91.4% | 39 |
-| **StructureRAG (doc-level)** | **69.0%** | **91.9%** | **23** |
-| StructureRAG (sentence + max-agg) | 58.5% | 89.1% | 50 |
-| Dense MiniLM | 63.7% | 92.8% | 14 |
+| BM25 (textbook) | 68.5% | 91.4% | 24 |
+| **StructureRAG (doc-level)** | **69.0%** | **91.9%** | **11** |
+| StructureRAG (sentence + max-agg) | 58.5% | 89.1% | 23 |
+| Dense MiniLM | 63.7% | 92.8% | 9 |
 
 Honest read: `search_documents()` ranks whole documents with document-level
 BM25 (a document's term frequency accumulates across its sentences) and
@@ -179,6 +179,11 @@ documents by their single best sentence (`search()` + max-aggregation) loses
 ~10 nDCG points for exactly that reason: it discards the tf a document
 accumulates across sentences. Use `search_documents()` for corpus-level
 retrieval; keep `search()` when results must point at exact sentences.
+
+Reranking (optional, `reranker=` constructor arg): the rule-based reranker is
+harmful on whole documents (37.4 nDCG@10 on SciFact vs 69.0 without); the
+cross-encoder is the best method on NFCorpus (38.5) but slightly below
+doc-level BM25 on SciFact (67.8) at 40-65x the query cost. Default: none.
 
 **What no baseline does:** every result carries a document-to-sentence source
 path and character offsets, ordering is deterministic, documents reconstruct
