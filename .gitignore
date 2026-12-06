@@ -7,3 +7,4 @@ Kai.md
 .kai/
 .git-commit-msg.tmp
 dist/
+.mcp-venv/
