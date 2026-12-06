@@ -8,3 +8,4 @@ Kai.md
 .git-commit-msg.tmp
 dist/
 .mcp-venv/
+benchmarks/data/

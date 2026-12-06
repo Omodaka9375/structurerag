@@ -284,6 +284,14 @@ def create_default_expander() -> SemanticExpander:
     # Longest suffix first, so "es" wins over "s" where both apply.
     expander.add_morphology_rule("es", "")
     expander.add_morphology_rule("s", "")
+    # Past tense and gerund: without these, 'arrested' never licensed a claim
+    # saying 'arrests'. Two 'ed' rules cover both verb classes ('arrested' ->
+    # 'arrest', 'charged' -> 'charge'); 'ing' mirrors the trick.
+    expander.add_morphology_rule("ied", "y", 4)
+    expander.add_morphology_rule("ed", "", 4)
+    expander.add_morphology_rule("ed", "e", 3)
+    expander.add_morphology_rule("ing", "", 5)
+    expander.add_morphology_rule("ing", "e", 4)
     return expander
 
 

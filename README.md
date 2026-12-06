@@ -132,9 +132,27 @@ Default recommendation: no reranker. The rule-based reranker hurts document rank
 
 ```bash
 pip install -e .[dev]
-python -m pytest tests/ -q            # 169 tests (+4 more with the mcp extra)
+python -m pytest tests/ -q            # 178 tests (+4 more with the mcp extra)
 python benchmarks/benchmark.py --quick
+python benchmarks/ragtruth.py --limit 100
 python examples/basic_usage.py
+```
+
+### Hallucination detection on RAGTruth (honest numbers)
+
+We ran the LettuceDetect protocol (span-level precision/recall/F1, overlap matching) on the full RAGTruth test split (2700 samples) with a new corpus-level auditing mode: the whole source passage is one evidence, ordinary paraphrased vocabulary is tolerated, and only proper nouns and numbers can flag a span. Result, ~2 minutes on CPU with no model:
+
+| RAGTruth test | precision | recall | F1 |
+|---|---:|---:|---:|
+| **StructureRAG span-level (all)** | 10.1% | 24.6% | **14.4%** |
+| StructureRAG span-level (QA) | 13.6% | 37.9% | 20.0% |
+| StructureRAG claim-level (all) | 47.2% | 82.0% | 59.9% |
+| LettuceDetect-Large (span, reference) | 80.7% | 77.7% | **79.2%** |
+
+That gap is the measured shape of the product boundary. The refusals our verifier makes on clean text are overwhelmingly legitimate paraphrases ("follows" for "came after", "criticized" for "attacked") - exactly what an NLI model like LettuceDetect resolves and a lexical system cannot. What the lexical gate *does* catch deterministically at zero cost are fabricated entities and wrong numbers attached to an otherwise-supported story (claim-level F1 59.9). If your hallucinations are paraphrase-shaped, you need a model; if they are fabricated facts, strict grounding finds them with no model and no GPU. Both statements are now measured, not claimed.
+
+```bash
+python benchmarks/ragtruth.py          # full test split, ~2 min on CPU
 ```
 
 ## MCP server

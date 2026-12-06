@@ -1076,3 +1076,73 @@ class TestDeterministicRepair:
         report = rag.verify_answer(claim)
         assert report["hallucinations"][0]["repair"]["text"] == \
             "The turbine uses a bronze bearing."
+
+
+# ── Corpus-level auditing (RAGTruth protocol) ────────────────────────────
+
+
+class TestCorpusLevelVerification:
+    """verify_*_against_corpus: the whole corpus is one evidence passage.
+
+    For RAG-style auditing a summary sentence legitimately synthesizes facts
+    scattered across the source, so per-sentence licensing would refuse it.
+    In this mode ordinary paraphrased vocabulary is tolerated and only
+    salient terms - proper nouns and numbers - can make a claim ungrounded.
+    Numbers must come from a corpus sentence that shares at least two content
+    words with the claim, so a wrong date next to the right story is caught
+    even when the article mentions the wrong year elsewhere.
+    """
+
+    CORPUS = ("Anne Frank died of typhus in February 1945 at the "
+              "Bergen-Belsen camp. The research was published in 2023 by the "
+              "museum in Amsterdam. Noelle Velentzas and Asia Siddiqui were "
+              "arrested in April.")
+
+    def _rag(self):
+        rag = StructureRAG()
+        rag.add_document(self.CORPUS)
+        return rag
+
+    def test_summary_spanning_sentences_verifies(self):
+        """A sentence synthesizing two corpus sentences: fine in corpus mode,
+        refused by the per-passage gate."""
+        rag = self._rag()
+        claim = "Anne Frank died of typhus and the research was published."
+        assert rag.verifier.verify_claim_against_corpus(claim).is_verified
+        assert not rag.verifier.verify_claim(
+            Claim(id="c", text=claim, start_pos=0, end_pos=len(claim))
+        ).is_verified
+
+    def test_wrong_date_next_to_right_story_is_caught(self):
+        rag = self._rag()
+        result = rag.verifier.verify_claim_against_corpus(
+            "Anne Frank died of typhus in February 2022.")
+        assert "2022" in result.unverified_numbers
+        assert not result.is_verified
+        # The refused number also shows up as an ungrounded span.
+        assert any("2022" in s.terms for s in result.spans
+                   if not s.grounded)
+
+    def test_fabricated_proper_noun_is_caught(self):
+        rag = self._rag()
+        result = rag.verifier.verify_claim_against_corpus(
+            "Anne Frank died at the Bergen-Belsen camp near Hanover.")
+        assert "hanover" in result.unexplained_terms
+        assert not result.is_verified
+
+    def test_paraphrased_common_word_is_tolerated(self):
+        """Corpus says 'arrested'; a paraphrase saying 'arrests' does not
+        refuse the claim in auditing mode."""
+        rag = self._rag()
+        result = rag.verifier.verify_claim_against_corpus(
+            "Noelle Velentzas and Asia Siddiqui faced arrest in April.")
+        assert result.is_verified
+
+    def test_claim_offsets_map_spans_to_the_response(self):
+        rag = self._rag()
+        text = "Anne Frank died of typhus in February 2022. She was 15."
+        results = rag.verifier.verify_text_against_corpus(text)
+        assert len(results) == 2
+        first = results[0]
+        assert text[first.claim_start_pos:first.claim_end_pos] == \
+            "Anne Frank died of typhus in February 2022."

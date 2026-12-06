@@ -61,6 +61,10 @@ class VerificationResult:
     spans: List[GroundingSpan] = field(default_factory=list)
     unverified_numbers: List[str] = field(default_factory=list)
     repair: Optional[Dict[str, Any]] = None
+    # Offsets of the claim inside the verified text, so claim-relative spans
+    # can be mapped back to the coordinates of the full response.
+    claim_start_pos: int = 0
+    claim_end_pos: int = 0
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -75,6 +79,8 @@ class VerificationResult:
             'spans': [s.to_dict() for s in self.spans],
             'unverified_numbers': self.unverified_numbers,
             'repair': self.repair,
+            'claim_start_pos': self.claim_start_pos,
+            'claim_end_pos': self.claim_end_pos,
         }
 
 
@@ -131,6 +137,50 @@ class GroundingVerifier:
         """
         return float(result.metadata.get('bm25_score', result.score))
 
+    def _corpus_evidence(self) -> Optional[SearchResult]:
+        """The whole indexed corpus as one synthetic evidence passage."""
+        texts = [t for t in self.retriever.inverted_index.feature_texts.values()
+                 if t and t.strip()]
+        if not texts:
+            return None
+        return SearchResult(
+            feature_id="corpus", feature_type="corpus",
+            content=" ".join(texts), score=1.0, path=["corpus"],
+            metadata={"document_id": "corpus"},
+        )
+
+    def verify_claim_against_corpus(self, claim_text: str) -> VerificationResult:
+        """Verify a claim against the ENTIRE corpus pooled as one passage.
+
+        ``verify_claim`` demands that one sentence entail the whole claim -
+        right for claim-sized checks, wrong for RAG auditing, where a summary
+        sentence legitimately synthesizes facts scattered across the source
+        document. This is the documented counterpart: every content term may
+        be licensed from anywhere in the corpus, and the contradiction check
+        runs against the corpus text. Used for span-level hallucination
+        detection (see benchmarks/ragtruth.py).
+        """
+        evidence = self._corpus_evidence()
+        if evidence is None:
+            claim = Claim(id="claim_0", text=claim_text,
+                          start_pos=0, end_pos=len(claim_text))
+            return self.verify_claim(claim)
+        return self.verify_claim(claim_text, evidence_override=evidence)
+
+    def verify_text_against_corpus(self, text: str,
+                                   claim_extraction_method: str = "sentence"
+                                   ) -> List[VerificationResult]:
+        """verify_text, but every claim is judged against the whole corpus."""
+        evidence = self._corpus_evidence()
+        results = []
+        for claim in self._extract_claims(text, claim_extraction_method):
+            if evidence is None:
+                results.append(self.verify_claim(claim))
+            else:
+                results.append(self.verify_claim(
+                    claim, evidence_override=evidence))
+        return results
+
     def verify_text(self, text: str, claim_extraction_method: str = "sentence") -> List[VerificationResult]:
         """
         Verify all claims in a text against the HSF.
@@ -151,7 +201,10 @@ class GroundingVerifier:
         
         return results
     
-    def verify_claim(self, claim: Claim) -> VerificationResult:
+    def verify_claim(self, claim, evidence_override: Optional[SearchResult] = None) -> VerificationResult:
+        if isinstance(claim, str):
+            claim = Claim(id="claim_0", text=claim,
+                          start_pos=0, end_pos=len(claim))
         """
         Verify a single claim against the HSF.
 
@@ -165,34 +218,55 @@ class GroundingVerifier:
         Returns:
             VerificationResult with verification status and evidence
         """
-        # Search for relevant evidence (broad search). Thresholds sit on the
-        # squashed score scale: see grounding/SCORING.md for raw equivalents.
-        search_results = self.retriever.search(
-            query=claim.text,
-            top_k=5,
-            fuzzy_threshold=0.20,
-            document_ids=self.document_ids,
-        )
+        if evidence_override is not None:
+            # Corpus-level mode: the evidence is fixed, no retrieval. The
+            # contradiction check below still runs against its content.
+            supporting = [evidence_override]
+            contradicting = []
+        else:
+            # Search for relevant evidence (broad search). Thresholds sit on the
+            # squashed score scale: see grounding/SCORING.md for raw equivalents.
+            search_results = self.retriever.search(
+                query=claim.text,
+                top_k=5,
+                fuzzy_threshold=0.20,
+                document_ids=self.document_ids,
+            )
 
-        # Classify each result. Anything left unexplained is handled by the
-        # licensing gate below, not by this loop.
-        supporting = []
-        contradicting = []
+            # Classify each result. Anything left unexplained is handled by the
+            # licensing gate below, not by this loop.
+            supporting = []
+            contradicting = []
 
-        for result in search_results:
-            if self._has_conflict(claim.text, result.content):
-                contradicting.append(result)
-            elif self._relevance(result) >= 0.35:
-                supporting.append(result)
+            for result in search_results:
+                if self._has_conflict(claim.text, result.content):
+                    contradicting.append(result)
+                elif self._relevance(result) >= 0.35:
+                    supporting.append(result)
 
         # Licensing is per passage, never pooled. Pooling across retrieved
         # passages would let a term be "explained" by an unrelated sentence: a
         # claim about water could borrow 'increases' from a sentence about
         # coffee. One passage must account for the whole claim.
+        salient_only = evidence_override is not None
         unexplained, best_vocab, best_result = self._best_passage_grounding(
-            claim.text, supporting)
-        spans = self._grounding_spans(claim.text, best_vocab)
-        unverified_numbers = self._unverified_numbers(claim.text, best_result)
+            claim.text, supporting, salient_only=salient_only)
+
+        corpus_sentences = None
+        verified_numbers = None
+        if salient_only and evidence_override is not None:
+            corpus_sentences = re.split(
+                r'(?<=[.!?])\s+', self._normalize_text(evidence_override.content))
+        unverified_numbers = self._unverified_numbers(
+            claim.text, best_result, corpus_sentences=corpus_sentences)
+        if salient_only:
+            # Numbers the corpus-story check accepted keep their grounded
+            # spans; refused ones show up ungrounded.
+            verified_numbers = (set(self._extract_numbers(claim.text))
+                                - set(unverified_numbers))
+        spans = self._grounding_spans(claim.text, best_vocab,
+                                      salient_only=salient_only,
+                                      verified_numbers=verified_numbers)
 
         confidence = self._calculate_confidence(claim, supporting, contradicting, unexplained)
         is_verified = (
@@ -236,6 +310,8 @@ class GroundingVerifier:
             spans=spans,
             unverified_numbers=unverified_numbers,
             repair=repair,
+            claim_start_pos=claim.start_pos,
+            claim_end_pos=claim.end_pos,
         )
     
     def _extract_claims(self, text: str, method: str) -> List[Claim]:
@@ -331,6 +407,23 @@ class GroundingVerifier:
         'and', 'or', 'but', 'if', 'of', 'at', 'by', 'for', 'with',
         'about', 'to', 'from', 'in', 'on', 'that', 'this', 'it',
         'its', 'as', 'into', 'through',
+        # Pronouns, relatives, and connectors carry no grounding signal; left
+        # in, a summary sentence was refused over 'who' or 'which'.
+        'who', 'whom', 'whose', 'which', 'what', 'when', 'where', 'why',
+        'how', 'they', 'them', 'their', 'there', 'these', 'those', 'we',
+        'our', 'you', 'your', 'he', 'she', 'his', 'her', 'him', 'i', 'me',
+        'my', 'also', 'than', 'then', 'so', 'such', 'very', 'own', 'same',
+        'other', 'some', 'any', 'all', 'more', 'most', 'while', 'because',
+        'both', 'each', 'few', 'again', 'further', 'once', 'here',
+        # Discourse connectors: flagged constantly on news text, never the
+        # hallucination itself.
+        'despite', 'however', 'due', 'including', 'over', 'before',
+        'after', 'now', 'still', 'already', 'according', 'per', 'among',
+        'against', 'between', 'during', 'without', 'within', 'across',
+        'toward', 'towards', 'upon', 'along', 'since', 'until', 'whether',
+        'though', 'although', 'yet', 'instead', 'rather', 'therefore',
+        'moreover', 'furthermore', 'additionally', 'overall', 'currently',
+        'recently', 'later', 'earlier', 'soon',
     })
 
     # A number possibly grouped with thousands commas and/or decimal:
@@ -357,19 +450,39 @@ class GroundingVerifier:
         text = re.sub(r'(\d+)\.(?!\d)', r'\1', text)      # 3. -> 3
         return text
 
+    @staticmethod
+    def _normalize_text(text: str) -> str:
+        """Comparison-side text normalization: numbers, possessives, U.S."""
+        text = GroundingVerifier._canonicalize_numbers(text.lower())
+        # "Clinton's" is stored as 'clinton' + "'" + 's' by the builder, so a
+        # claim possessive must shed its 's to meet it.
+        text = re.sub(r"(?<=\w)'s\b", "", text)
+        # 'U.S.' and 'u.s' tokenize apart; the corpus usually has one form.
+        text = re.sub(r"\bu\.s(?=[^\w]|\Z)", "us", text)
+        return text
+
+    @staticmethod
+    def _canonical_token(token: str) -> str:
+        """Token-level counterpart of _normalize_text."""
+        token = token.lower()
+        if any(ch.isdigit() for ch in token):
+            token = GroundingVerifier._canonicalize_numbers(token)
+        token = re.sub(r"(?<=\w)'s$", "", token)
+        if token in ("u.s", "u.s."):
+            token = "us"
+        return token
+
     def _tokenize_for_comparison(self, text: str) -> set:
         """Tokenize text into a lowercase word set for comparison.
 
         Number-aware: '3.5' and '3,000' are single tokens, and canonicalized
         so '3.50' in the corpus equals '3.5' in a claim.
         """
-        return set(re.findall(self._TOKEN_RE,
-                              self._canonicalize_numbers(text.lower())))
+        return set(re.findall(self._TOKEN_RE, self._normalize_text(text)))
 
     def _tokenize_ordered(self, text: str) -> List[str]:
         """Same tokens as _tokenize_for_comparison, in original order."""
-        return re.findall(self._TOKEN_RE,
-                          self._canonicalize_numbers(text.lower()))
+        return re.findall(self._TOKEN_RE, self._normalize_text(text))
 
     def _extract_numbers(self, text: str) -> List[str]:
         """Canonical number strings in text, in order of appearance."""
@@ -491,8 +604,8 @@ class GroundingVerifier:
         return self._normalize_terms(words - self._STOP_WORDS)
 
     def _best_passage_grounding(self, claim: str,
-                                supporting: List[SearchResult]
-                                ) -> tuple:
+                                supporting: List[SearchResult],
+                                salient_only: bool = False) -> tuple:
         """
         ``(unexplained_terms, best_passage_vocabulary, best_passage)``.
 
@@ -514,7 +627,8 @@ class GroundingVerifier:
             return self._unexplained_terms(claim, set()), set(), None
 
         scored = [
-            (self._unexplained_terms(claim, self._evidence_vocabulary(result)),
+            (self._unexplained_terms(claim, self._evidence_vocabulary(result),
+                                     salient_only=salient_only),
              self._relevance(result),
              result)
             for result in supporting
@@ -524,22 +638,41 @@ class GroundingVerifier:
             scored, key=lambda triple: (len(triple[0]), -triple[1]))
         return unexplained, self._evidence_vocabulary(best_result), best_result
 
-    def _unverified_numbers(self, claim: str, best_passage: Optional[SearchResult]
+    def _unverified_numbers(self, claim: str, best_passage: Optional[SearchResult],
+                            corpus_sentences: Optional[List[str]] = None
                             ) -> List[str]:
-        """Numbers in the claim the best supporting passage does not contain.
+        """Numbers in the claim the evidence does not support.
 
         Numbers are compared canonically ('3,000' == '3000', '3.50' == '3.5',
         '007' == '7') and per passage, like every other term: the number must
         come from the same passage that accounts for the words. There is no
         fuzzy path for numbers - a claim of '5000 RPM' against a corpus of
         '3000 RPM' is a different fact, not a synonym away.
+
+        With ``corpus_sentences`` (corpus-level auditing), the article as a
+        whole is too generous a source - it mentions many years - so a number
+        counts as verified only if it appears in a sentence that shares at
+        least two content words with the claim, i.e. a sentence telling the
+        same story. A claim of 'died in February 2022' next to a corpus
+        sentence 'died ... before February 7, 1945' is refused even though the
+        article elsewhere mentions 2022.
         """
         claim_numbers = self._extract_numbers(claim)
         if not claim_numbers:
             return []
         if best_passage is None:
             return claim_numbers
-        present = set(self._extract_numbers(best_passage.content))
+        if corpus_sentences is not None:
+            claim_words = self._tokenize_for_comparison(claim) \
+                - self._STOP_WORDS - set(self._extract_numbers(claim))
+            present = set()
+            for sentence in corpus_sentences:
+                words = self._tokenize_for_comparison(sentence) \
+                    - self._STOP_WORDS
+                if len(words & claim_words) >= 2:
+                    present.update(self._extract_numbers(sentence))
+        else:
+            present = set(self._extract_numbers(best_passage.content))
         # Keep order of appearance, drop duplicates.
         seen = set()
         out = []
@@ -550,7 +683,10 @@ class GroundingVerifier:
         return out
 
     def _grounding_spans(self, claim_text: str,
-                         evidence_vocab: Set[str]) -> List[GroundingSpan]:
+                         evidence_vocab: Set[str],
+                         salient_only: bool = False,
+                         verified_numbers: Optional[Set[str]] = None
+                         ) -> List[GroundingSpan]:
         """Mark the claim token by token: licensed by the best passage, or not.
 
         Contiguous tokens of the same status merge into one span. Stop words
@@ -560,16 +696,20 @@ class GroundingVerifier:
         """
         runs: List[List[Any]] = []  # [grounded, start, end, terms]
         for match in self._TOKEN_RE.finditer(claim_text):
-            token = match.group(0).lower()
-            if any(ch.isdigit() for ch in token):
-                # '3,000' is one token here, but the evidence vocabulary
-                # holds canonical forms: compare '3000' to '3000'.
-                token = self._canonicalize_numbers(token)
+            token = self._canonical_token(match.group(0))
             if token in self._STOP_WORDS or token in self._NEGATION_WORDS:
                 if runs:
                     runs[-1][2] = match.end()
                 continue
-            grounded = bool(self._normalize_terms({token}) & evidence_vocab)
+            if verified_numbers is not None and any(ch.isdigit() for ch in token):
+                grounded = token in verified_numbers
+            else:
+                licensed = bool(self._normalize_terms({token}) & evidence_vocab)
+                # In auditing mode a paraphrased ordinary word is tolerated,
+                # not reported as ungrounded; numbers and proper nouns always
+                # count.
+                grounded = licensed or (salient_only
+                                        and not self._is_salient(token, claim_text))
             if runs and runs[-1][0] == grounded:
                 runs[-1][2] = match.end()
             else:
@@ -590,7 +730,28 @@ class GroundingVerifier:
             for grounded, start, end, terms in runs
         ]
 
-    def _unexplained_terms(self, claim: str, evidence_vocab: Set[str]) -> Set[str]:
+    @staticmethod
+    def _is_salient(token: str, claim_text: str) -> bool:
+        """Salient terms are the classic carriers of a fabricated fact.
+
+        Numbers are always salient. A word is salient when it appears
+        capitalized in the claim at a non-sentence-start position - a proper
+        noun ('Noelle Velentzas', 'February') - or it carries a digit. Ordinary
+        lowercase vocabulary ('decision', 'criticized') is not: summaries
+        legitimately re-word, and flagging every paraphrase buries the signal.
+        """
+        if any(ch.isdigit() for ch in token):
+            return True
+        for m in re.finditer(rf"\b{re.escape(token)}\b", claim_text,
+                             re.IGNORECASE):
+            prefix = claim_text[:m.start()]
+            segment = re.split(r"[.!?!\n]\s*", prefix)[-1]
+            if segment.strip() and m.group(0)[0].isupper():
+                return True
+        return False
+
+    def _unexplained_terms(self, claim: str, evidence_vocab: Set[str],
+                           salient_only: bool = False) -> Set[str]:
         """
         Content terms of ``claim`` not licensed by ``evidence_vocab``.
 
@@ -598,13 +759,20 @@ class GroundingVerifier:
         morphological variants, or a member of its synonym group — is present.
         Both sides pass through _normalize_terms, so 'embeddings' in a claim is
         satisfied by 'embedding' in the passage.
+
+        With ``salient_only`` (corpus-level auditing), ordinary vocabulary that
+        happens to be paraphrased is tolerated; only numbers and proper nouns
+        can make a claim ungrounded.
         """
         unexplained: Set[str] = set()
         for term in self._tokenize_for_comparison(claim) - self._STOP_WORDS:
             # One form in the evidence is enough; a claim term is not required
             # to appear in every one of its own forms.
-            if not (self._normalize_terms({term}) & evidence_vocab):
-                unexplained.add(term)
+            if self._normalize_terms({term}) & evidence_vocab:
+                continue
+            if salient_only and not self._is_salient(term, claim):
+                continue
+            unexplained.add(term)
         return unexplained
 
     def _calculate_confidence(self, claim: Claim,
@@ -654,10 +822,7 @@ class GroundingVerifier:
         the citation the corrected sentence must be checked against.
         """
         def canonical(token: str) -> str:
-            token = token.lower()
-            if any(ch.isdigit() for ch in token):
-                token = self._canonicalize_numbers(token)
-            return token
+            return self._canonical_token(token)
 
         def is_content(token: str) -> bool:
             return (token not in self._STOP_WORDS

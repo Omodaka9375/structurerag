@@ -1,0 +1,38 @@
+  100/2700 (18 samples/s)
+  200/2700 (15 samples/s)
+  300/2700 (15 samples/s)
+  400/2700 (14 samples/s)
+  500/2700 (15 samples/s)
+  600/2700 (15 samples/s)
+  700/2700 (16 samples/s)
+  800/2700 (17 samples/s)
+  900/2700 (18 samples/s)
+  1000/2700 (17 samples/s)
+  1100/2700 (17 samples/s)
+  1200/2700 (17 samples/s)
+  1300/2700 (17 samples/s)
+  1400/2700 (17 samples/s)
+  1500/2700 (17 samples/s)
+  1600/2700 (17 samples/s)
+  1700/2700 (17 samples/s)
+  1800/2700 (17 samples/s)
+  1900/2700 (18 samples/s)
+  2000/2700 (18 samples/s)
+  2100/2700 (19 samples/s)
+  2200/2700 (19 samples/s)
+  2300/2700 (20 samples/s)
+  2400/2700 (20 samples/s)
+  2500/2700 (21 samples/s)
+  2600/2700 (21 samples/s)
+  2700/2700 (21 samples/s)
+
+RAGTruth test (2700 samples, 126s)
+
+task            prec     rec      F1     tp     fp     fn
+Summary         8.7%   27.0%   13.1%     66    696    178
+ALL            10.1%   24.6%   14.4%    377   3338   1156
+Data2txt        9.7%   21.1%   13.2%    222   2077    832
+QA             13.6%   37.9%   20.0%     89    565    146
+
+claim-level: prec 47.2% rec 82.0% F1 59.9%  (tp 773 fp 864 tn 893 fn 170)
+reference: LettuceDetect-Large span-level F1 79.2 (arXiv 2502.17125)
