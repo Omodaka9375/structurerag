@@ -41,6 +41,7 @@ Python 3.10+. The core library has no dependencies. `sentence-transformers` is u
 | Sentence search | `search()` - points at exact sentences with char offsets |
 | Claim verification | `verify_answer()` / `verify_claim()` - fail-closed per-term licensing |
 | Hallucination detection | `detect_hallucinations()` - names the exact unexplained words |
+| Number checking | `unverified_numbers` - canonical comparison (`3,000` == `3000`, `3.50` == `3.5`), no fuzzy path |
 | Span-level output | `VerificationResult.spans` - char-offset regions marked grounded or not, no model |
 | Citations | `CitationEngine` - source references for every grounded segment |
 | Multi-hop reasoning | `reason()` - graph traversal across the hierarchy |
@@ -65,6 +66,10 @@ for s in result.spans:
 ```
 
 Offsets are relative to the claim text. Ungrounded spans list the content words no single passage licensed; spans tile the claim from its first content word to the end.
+
+### Number checking
+
+Numbers are verified strictly, against the same passage that accounts for the words. Spellings compare canonically - `3,000` equals `3000`, `3.50` equals `3.5`, `007` equals `7` - but there is no fuzzy path: `5000 RPM` against a corpus of `3000 RPM` is a different fact, and unit conversion is deliberately out of scope (`3 km` never satisfies `3000 m`). Failed numbers land in `unverified_numbers` on the result, the hallucination report, and `to_dict()`, and block verification.
 
 ## API
 

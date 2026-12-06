@@ -59,6 +59,7 @@ class VerificationResult:
     source_references: List[Dict[str, Any]]
     unexplained_terms: List[str] = field(default_factory=list)
     spans: List[GroundingSpan] = field(default_factory=list)
+    unverified_numbers: List[str] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -71,6 +72,7 @@ class VerificationResult:
             'source_references': self.source_references,
             'unexplained_terms': self.unexplained_terms,
             'spans': [s.to_dict() for s in self.spans],
+            'unverified_numbers': self.unverified_numbers,
         }
 
 
@@ -185,14 +187,17 @@ class GroundingVerifier:
         # passages would let a term be "explained" by an unrelated sentence: a
         # claim about water could borrow 'increases' from a sentence about
         # coffee. One passage must account for the whole claim.
-        unexplained, best_vocab = self._best_passage_grounding(claim.text, supporting)
+        unexplained, best_vocab, best_result = self._best_passage_grounding(
+            claim.text, supporting)
         spans = self._grounding_spans(claim.text, best_vocab)
+        unverified_numbers = self._unverified_numbers(claim.text, best_result)
 
         confidence = self._calculate_confidence(claim, supporting, contradicting, unexplained)
         is_verified = (
             len(supporting) > 0
             and len(contradicting) == 0
             and not unexplained
+            and not unverified_numbers
             and confidence >= 0.35
         )
 
@@ -218,6 +223,7 @@ class GroundingVerifier:
             source_references=source_refs,
             unexplained_terms=sorted(unexplained),
             spans=spans,
+            unverified_numbers=unverified_numbers,
         )
     
     def _extract_claims(self, text: str, method: str) -> List[Claim]:
@@ -315,14 +321,47 @@ class GroundingVerifier:
         'its', 'as', 'into', 'through',
     })
 
-    def _tokenize_for_comparison(self, text: str) -> set:
-        """Tokenize text into a lowercase word set for comparison."""
-        return set(re.findall(r"\b\w+(?:'\w+)?\b", text.lower()))
+    # A number possibly grouped with thousands commas and/or decimal:
+    # '3,000', '3000', '3.5', '1,500.25'. Tried before the word pattern so a
+    # number is one token, never split at its comma.
+    _TOKEN_RE = re.compile(r"\b\d[\d,]*(?:\.\d+)?\b|\b\w+(?:'\w+)?\b")
+
+    # Bare numbers for the dedicated number check.
+    _NUMBER_RE = re.compile(r"\b\d+(?:\.\d+)?\b")
 
     @staticmethod
-    def _tokenize_ordered(text: str) -> List[str]:
+    def _canonicalize_numbers(text: str) -> str:
+        """Collapse number spellings so comparisons are exact yet fair.
+
+        '3,000' == '3000', '007' == '7', '3.50' == '3.5'. Verifier-side only;
+        stored text is never touched. Unit conversion is deliberately out of
+        scope: '3 km' does not satisfy '3000 m'.
+        """
+        text = re.sub(r'(?<=\d)\s*,\s*(?=\d)', '', text)  # '3 , 000' -> '3,000'
+        text = re.sub(r'(?<=\d)\s*\.\s*(?=\d)', '.', text)  # '3 . 50' -> '3.50'
+        text = re.sub(r'(?<=\d),(?=\d)', '', text)        # 3,000 -> 3000
+        text = re.sub(r'\b0+(\d)', r'\1', text)           # 007 -> 7 (not 0.5)
+        text = re.sub(r'(\d+)\.(\d*?)0+\b', r'\1.\2', text)  # 3.50 -> 3.5
+        text = re.sub(r'(\d+)\.(?!\d)', r'\1', text)      # 3. -> 3
+        return text
+
+    def _tokenize_for_comparison(self, text: str) -> set:
+        """Tokenize text into a lowercase word set for comparison.
+
+        Number-aware: '3.5' and '3,000' are single tokens, and canonicalized
+        so '3.50' in the corpus equals '3.5' in a claim.
+        """
+        return set(re.findall(self._TOKEN_RE,
+                              self._canonicalize_numbers(text.lower())))
+
+    def _tokenize_ordered(self, text: str) -> List[str]:
         """Same tokens as _tokenize_for_comparison, in original order."""
-        return re.findall(r"\b\w+(?:'\w+)?\b", text.lower())
+        return re.findall(self._TOKEN_RE,
+                          self._canonicalize_numbers(text.lower()))
+
+    def _extract_numbers(self, text: str) -> List[str]:
+        """Canonical number strings in text, in order of appearance."""
+        return self._NUMBER_RE.findall(self._canonicalize_numbers(text.lower()))
 
     @staticmethod
     def _contains_term(tokens: set, text_lower: str, term: str) -> bool:
@@ -443,14 +482,14 @@ class GroundingVerifier:
                                 supporting: List[SearchResult]
                                 ) -> tuple:
         """
-        ``(unexplained_terms, best_passage_vocabulary)`` for a claim.
+        ``(unexplained_terms, best_passage_vocabulary, best_passage)``.
 
         Each supporting passage is tested alone and the best (fewest unexplained
         terms) wins; ties prefer the higher-scoring passage, so the result is
         reproducible. Grounding means *some* passage entails the claim, which one
-        passage must do on its own. The winning passage's vocabulary is returned
-        too, so span-level output marks terms against the same passage the gate
-        used.
+        passage must do on its own. The winning passage is returned with its
+        vocabulary, so span-level output and number checking judge the claim
+        against the same passage the gate used.
 
         A hallucinated sentence usually reuses most of a real sentence and swaps
         in one word. Token overlap stays high, so overlap alone cannot find it;
@@ -460,18 +499,43 @@ class GroundingVerifier:
         """
         if not supporting:
             # Nothing was retrieved, so nothing in the claim is explained.
-            return self._unexplained_terms(claim, set()), set()
+            return self._unexplained_terms(claim, set()), set(), None
 
         scored = [
             (self._unexplained_terms(claim, self._evidence_vocabulary(result)),
              self._relevance(result),
-             self._evidence_vocabulary(result))
+             result)
             for result in supporting
         ]
         # Fewest unexplained terms wins; ties go to the higher-scoring passage.
-        unexplained, _, best_vocab = min(
+        unexplained, _, best_result = min(
             scored, key=lambda triple: (len(triple[0]), -triple[1]))
-        return unexplained, best_vocab
+        return unexplained, self._evidence_vocabulary(best_result), best_result
+
+    def _unverified_numbers(self, claim: str, best_passage: Optional[SearchResult]
+                            ) -> List[str]:
+        """Numbers in the claim the best supporting passage does not contain.
+
+        Numbers are compared canonically ('3,000' == '3000', '3.50' == '3.5',
+        '007' == '7') and per passage, like every other term: the number must
+        come from the same passage that accounts for the words. There is no
+        fuzzy path for numbers - a claim of '5000 RPM' against a corpus of
+        '3000 RPM' is a different fact, not a synonym away.
+        """
+        claim_numbers = self._extract_numbers(claim)
+        if not claim_numbers:
+            return []
+        if best_passage is None:
+            return claim_numbers
+        present = set(self._extract_numbers(best_passage.content))
+        # Keep order of appearance, drop duplicates.
+        seen = set()
+        out = []
+        for number in claim_numbers:
+            if number not in present and number not in seen:
+                seen.add(number)
+                out.append(number)
+        return out
 
     def _grounding_spans(self, claim_text: str,
                          evidence_vocab: Set[str]) -> List[GroundingSpan]:
@@ -483,8 +547,12 @@ class GroundingVerifier:
         content word to the end of the text.
         """
         runs: List[List[Any]] = []  # [grounded, start, end, terms]
-        for match in re.finditer(r"\b\w+(?:'\w+)?\b", claim_text):
+        for match in self._TOKEN_RE.finditer(claim_text):
             token = match.group(0).lower()
+            if any(ch.isdigit() for ch in token):
+                # '3,000' is one token here, but the evidence vocabulary
+                # holds canonical forms: compare '3000' to '3000'.
+                token = self._canonicalize_numbers(token)
             if token in self._STOP_WORDS or token in self._NEGATION_WORDS:
                 if runs:
                     runs[-1][2] = match.end()
@@ -573,6 +641,7 @@ class GroundingVerifier:
                     'confidence': result.confidence,
                     'unexplained_terms': result.unexplained_terms,
                     'spans': [s.to_dict() for s in result.spans],
+                    'unverified_numbers': result.unverified_numbers,
                     'reason': 'No supporting evidence found in knowledge base',
                     'suggestion': 'Verify this claim against source documents'
                 })

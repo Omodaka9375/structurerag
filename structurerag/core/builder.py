@@ -26,8 +26,11 @@ class StructureBuilder:
     which is what makes lossless reconstruction possible.
     """
 
-    _TOKEN_RE = re.compile(r'\b\w+\b|[^\w\s]')
-    _SENTENCE_RE = re.compile(r'[^.!?]*[.!?]+')
+    # Numbers ('3.5', '1,000') are one word token: a decimal point inside a
+    # number is punctuation in context, not a separator.
+    _TOKEN_RE = re.compile(r'\b\d[\d,]*(?:\.\d+)?\b|\b\w+\b|[^\w\s]')
+    # A '.' between digits is a decimal point, never a sentence boundary.
+    _SENTENCE_RE = re.compile(r'(?:\d[.](?=\d)|[^.!?])*[.!?]+')
 
     def __init__(self, document_id: str = None):
         self.document_id = document_id or sha256(b"auto").hexdigest()[:12]

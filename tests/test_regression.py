@@ -951,3 +951,60 @@ class TestSpanLevelGrounding:
         report = rag.verify_answer(text)
         assert report["hallucinations"], "the claim must not verify"
         assert report["hallucinations"][0]["spans"] == d["spans"]
+
+
+# ── Deterministic number checking ────────────────────────────────────────
+
+
+class TestNumberChecking:
+    """Numbers compare canonically and have no fuzzy path.
+
+    A number in the claim must appear in the same passage that accounts for
+    the words: '3,000' == '3000', '3.50' == '3.5', '007' == '7' - but 5000
+    is never a synonym of 3000, and '3 km' never satisfies '3000 m'.
+    """
+
+    CORPUS = ("The turbine spins at 3,000 RPM. The reactor produces 3.50 MW. "
+              "Serial number is 007.")
+
+    def _rag(self):
+        rag = StructureRAG()
+        rag.add_document(self.CORPUS)
+        return rag
+
+    def test_decimal_numbers_survive_indexing(self):
+        """The builder used to split '3.50 MW.' into two sentences at the
+        decimal point, destroying the number for retrieval and verification."""
+        rag = self._rag()
+        result = rag.verify_answer("The reactor produces 3.5 MW.")
+        assert result["verified_claims"] == 1
+        assert not result["hallucinations"]
+        assert rag.reconstruct_text("doc_1") == self.CORPUS
+
+    def test_wrong_number_is_refused_and_named(self):
+        rag = self._rag()
+        report = rag.verify_answer("The turbine spins at 5000 RPM.")
+        assert not report["verified_claims"]
+        assert report["hallucinations"][0]["unverified_numbers"] == ["5000"]
+
+    def test_number_spellings_compare_equal(self):
+        rag = self._rag()
+        for claim in ("The turbine spins at 3000 RPM.",
+                      "Serial number is 7."):
+            assert rag.verify_answer(claim)["verified_claims"] == 1, claim
+
+    def test_numbers_have_no_fuzzy_path(self):
+        rag = self._rag()
+        report = rag.verify_answer("Serial number is 008.")
+        assert not report["verified_claims"]
+        assert report["hallucinations"][0]["unverified_numbers"] == ["8"]
+
+    def test_unverified_numbers_reach_every_output(self):
+        rag = self._rag()
+        claim = "The turbine spins at 5000 RPM."
+        result = rag.verifier.verify_claim(
+            Claim(id="c", text=claim, start_pos=0, end_pos=len(claim)))
+        assert result.unverified_numbers == ["5000"]
+        assert result.to_dict()["unverified_numbers"] == ["5000"]
+        report = rag.verify_answer(claim)
+        assert report["hallucinations"][0]["unverified_numbers"] == ["5000"]

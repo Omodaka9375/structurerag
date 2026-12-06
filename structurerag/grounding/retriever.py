@@ -48,7 +48,7 @@ def _is_word_token(token: str) -> bool:
     indifferent (queries never contain bare punctuation), but document-level
     tf maps and lengths must exclude them to stay comparable to textbook BM25.
     """
-    return re.fullmatch(r'\w+', token) is not None
+    return re.fullmatch(r'\w+|\d[\d,]*(?:\.\d+)?', token) is not None
 
 
 # ─── Inverted Index ──────────────────────────────────────────────────────────
@@ -677,7 +677,9 @@ class StructureRetriever:
     # ── Candidate selection ──────────────────────────────────────────────
 
     def _tokenize(self, text: str) -> List[str]:
-        return [w.lower() for w in re.findall(r'\b\w+\b', text)]
+        # Number-aware: '3.5' and '1,000' stay single tokens, matching the
+        # builder's word tokens.
+        return [w.lower() for w in re.findall(r'\b\d[\d,]*(?:\.\d+)?\b|\b\w+\b', text)]
 
     def _find_candidates(self, query_terms: List[str]) -> Set[DocKey]:
         """

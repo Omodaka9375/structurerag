@@ -360,6 +360,7 @@ class StructureRAG:
                     'confidence': result.confidence,
                     'unexplained_terms': result.unexplained_terms,
                     'spans': [s.to_dict() for s in result.spans],
+                    'unverified_numbers': result.unverified_numbers,
                 })
 
         return report
