@@ -24,6 +24,30 @@ class Claim:
 
 
 @dataclass
+class GroundingSpan:
+    """A contiguous region of a claim, marked grounded or not.
+
+    Offsets are character positions within the claim text (Claim.start_pos ..
+    end_pos). ``terms`` lists the content words of an ungrounded span that no
+    single passage licensed - the same words the licensing gate refused.
+    """
+    start: int
+    end: int
+    text: str
+    grounded: bool
+    terms: List[str] = field(default_factory=list)
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            'start': self.start,
+            'end': self.end,
+            'text': self.text,
+            'grounded': self.grounded,
+            'terms': self.terms,
+        }
+
+
+@dataclass
 class VerificationResult:
     """Result of verifying a claim against HSF."""
     claim_id: str
@@ -34,6 +58,7 @@ class VerificationResult:
     contradicting_evidence: List[SearchResult]
     source_references: List[Dict[str, Any]]
     unexplained_terms: List[str] = field(default_factory=list)
+    spans: List[GroundingSpan] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -45,6 +70,7 @@ class VerificationResult:
             'contradicting_evidence': [e.to_dict() for e in self.contradicting_evidence],
             'source_references': self.source_references,
             'unexplained_terms': self.unexplained_terms,
+            'spans': [s.to_dict() for s in self.spans],
         }
 
 
@@ -159,7 +185,8 @@ class GroundingVerifier:
         # passages would let a term be "explained" by an unrelated sentence: a
         # claim about water could borrow 'increases' from a sentence about
         # coffee. One passage must account for the whole claim.
-        unexplained = self._unexplained_against_best(claim.text, supporting)
+        unexplained, best_vocab = self._best_passage_grounding(claim.text, supporting)
+        spans = self._grounding_spans(claim.text, best_vocab)
 
         confidence = self._calculate_confidence(claim, supporting, contradicting, unexplained)
         is_verified = (
@@ -190,6 +217,7 @@ class GroundingVerifier:
             contradicting_evidence=contradicting,
             source_references=source_refs,
             unexplained_terms=sorted(unexplained),
+            spans=spans,
         )
     
     def _extract_claims(self, text: str, method: str) -> List[Claim]:
@@ -411,34 +439,76 @@ class GroundingVerifier:
         words = self._tokenize_for_comparison(result.content)
         return self._normalize_terms(words - self._STOP_WORDS)
 
-    def _unexplained_against_best(self, claim: str,
-                                  supporting: List[SearchResult]) -> Set[str]:
+    def _best_passage_grounding(self, claim: str,
+                                supporting: List[SearchResult]
+                                ) -> tuple:
         """
-        Content terms no single supporting passage can account for.
+        ``(unexplained_terms, best_passage_vocabulary)`` for a claim.
 
         Each supporting passage is tested alone and the best (fewest unexplained
         terms) wins; ties prefer the higher-scoring passage, so the result is
         reproducible. Grounding means *some* passage entails the claim, which one
-        passage must do on its own.
+        passage must do on its own. The winning passage's vocabulary is returned
+        too, so span-level output marks terms against the same passage the gate
+        used.
 
         A hallucinated sentence usually reuses most of a real sentence and swaps
         in one word. Token overlap stays high, so overlap alone cannot find it;
         what survives is the word that came from nowhere. An antonym list cannot
-        catch it either, because that word contradicts nothing — it is simply
+        catch it either, because that word contradicts nothing - it is simply
         absent from the corpus. Per-term licensing does, and needs no list.
         """
         if not supporting:
             # Nothing was retrieved, so nothing in the claim is explained.
-            return self._unexplained_terms(claim, set())
+            return self._unexplained_terms(claim, set()), set()
 
         scored = [
             (self._unexplained_terms(claim, self._evidence_vocabulary(result)),
-             self._relevance(result))
+             self._relevance(result),
+             self._evidence_vocabulary(result))
             for result in supporting
         ]
         # Fewest unexplained terms wins; ties go to the higher-scoring passage.
-        unexplained, _ = min(scored, key=lambda pair: (len(pair[0]), -pair[1]))
-        return unexplained
+        unexplained, _, best_vocab = min(
+            scored, key=lambda triple: (len(triple[0]), -triple[1]))
+        return unexplained, best_vocab
+
+    def _grounding_spans(self, claim_text: str,
+                         evidence_vocab: Set[str]) -> List[GroundingSpan]:
+        """Mark the claim token by token: licensed by the best passage, or not.
+
+        Contiguous tokens of the same status merge into one span. Stop words
+        and negation words carry no grounding status of their own; they glue
+        onto the surrounding spans, so the spans tile the claim from the first
+        content word to the end of the text.
+        """
+        runs: List[List[Any]] = []  # [grounded, start, end, terms]
+        for match in re.finditer(r"\b\w+(?:'\w+)?\b", claim_text):
+            token = match.group(0).lower()
+            if token in self._STOP_WORDS or token in self._NEGATION_WORDS:
+                if runs:
+                    runs[-1][2] = match.end()
+                continue
+            grounded = bool(self._normalize_terms({token}) & evidence_vocab)
+            if runs and runs[-1][0] == grounded:
+                runs[-1][2] = match.end()
+            else:
+                if runs:
+                    # Punctuation between spans belongs to the previous one.
+                    runs[-1][2] = match.start()
+                runs.append([grounded, match.start(), match.end(), []])
+            if not grounded:
+                runs[-1][3].append(token)
+        if not runs:
+            return []
+        runs[-1][2] = len(claim_text)
+        return [
+            GroundingSpan(
+                start=start, end=end, text=claim_text[start:end],
+                grounded=grounded, terms=terms,
+            )
+            for grounded, start, end, terms in runs
+        ]
 
     def _unexplained_terms(self, claim: str, evidence_vocab: Set[str]) -> Set[str]:
         """
@@ -501,6 +571,8 @@ class GroundingVerifier:
                 hallucinations.append({
                     'claim': result.claim_text,
                     'confidence': result.confidence,
+                    'unexplained_terms': result.unexplained_terms,
+                    'spans': [s.to_dict() for s in result.spans],
                     'reason': 'No supporting evidence found in knowledge base',
                     'suggestion': 'Verify this claim against source documents'
                 })

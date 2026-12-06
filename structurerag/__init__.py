@@ -10,7 +10,7 @@ from .core.hsf import HolisticStructuralForm, ElementaryFeature, CompositeFeatur
 from .core.builder import StructureBuilder, PatternMiner
 from .core.reasoner import MultiHopReasoner, ReasoningResult, ReasoningPath
 from .grounding.retriever import StructureRetriever, SearchResult
-from .grounding.verifier import GroundingVerifier, Claim, VerificationResult
+from .grounding.verifier import GroundingVerifier, Claim, VerificationResult, GroundingSpan
 from .grounding.citation import CitationEngine, Citation
 from .grounding.reranker import StructureReranker, CrossEncoderReranker
 from .semantic import (
@@ -35,6 +35,7 @@ __all__ = [
     "GroundingVerifier",
     "Claim",
     "VerificationResult",
+    "GroundingSpan",
     "CitationEngine",
     "Citation",
     "SemanticExpander",

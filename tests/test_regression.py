@@ -875,3 +875,79 @@ class TestBugfixesDecember2026:
         expander.add_synonym("retrieval", "locate")
         _, expansion_map = expander.expand_query("retrieval")
         assert expansion_map["retrieval"] == sorted(expansion_map["retrieval"])
+
+
+# ── Span-level grounding output ──────────────────────────────────────────
+
+
+class TestSpanLevelGrounding:
+    """LettuceDetect-style output: which parts of a claim are grounded.
+
+    A span is a contiguous region of the claim text; grounded spans are
+    licensed by the single best supporting passage, ungrounded spans name the
+    content words nothing licensed. No model involved.
+    """
+
+    CORPUS = ("The turbine spins at 3000 RPM. The turbine uses a bronze "
+              "bearing. The pump moves water uphill.")
+
+    def _verifier(self):
+        rag = StructureRAG()
+        rag.add_document(self.CORPUS)
+        return rag.verifier
+
+    def _claim(self, text):
+        return Claim(id="c", text=text, start_pos=0, end_pos=len(text))
+
+    def test_grounded_claim_is_all_grounded(self):
+        verifier = self._verifier()
+        result = verifier.verify_claim(
+            self._claim("The turbine spins at 3000 RPM."))
+        assert result.is_verified
+        assert result.spans
+        assert all(s.grounded for s in result.spans)
+        assert all(not s.terms for s in result.spans)
+
+    def test_fabricated_word_gets_an_ungrounded_span(self):
+        verifier = self._verifier()
+        text = "The turbine spins at 3000 RPM and has a titanium bearing."
+        result = verifier.verify_claim(self._claim(text))
+        bad = [s for s in result.spans if not s.grounded]
+        assert bad, "a fabricated word must produce an ungrounded span"
+        assert any("titanium" in s.terms for s in bad)
+        for s in bad:
+            assert text[s.start:s.end] == s.text
+
+    def test_spans_tile_the_claim_in_order(self):
+        verifier = self._verifier()
+        text = "The turbine spins at 3000 RPM and has a titanium bearing."
+        result = verifier.verify_claim(self._claim(text))
+        spans = result.spans
+        assert spans
+        assert [s.start for s in spans] == sorted(s.start for s in spans)
+        for prev, nxt in zip(spans, spans[1:]):
+            assert prev.end <= nxt.start
+        assert spans[-1].end == len(text)
+        for s in spans:
+            assert text[s.start:s.end] == s.text
+
+    def test_off_corpus_claim_is_fully_ungrounded(self):
+        verifier = self._verifier()
+        result = verifier.verify_claim(
+            self._claim("Quantum dragons dance nightly."))
+        assert result.spans
+        assert all(not s.grounded for s in result.spans)
+        assert {"quantum", "dragons", "dance", "nightly"} <= set(
+            t for s in result.spans for t in s.terms)
+
+    def test_spans_survive_to_dict_and_hallucination_report(self):
+        rag = StructureRAG()
+        rag.add_document(self.CORPUS)
+        text = "The turbine spins at 3000 RPM and has a titanium bearing."
+        result = rag.verifier.verify_claim(self._claim(text))
+        d = result.to_dict()
+        assert len(d["spans"]) == len(result.spans)
+        assert d["spans"] == [s.to_dict() for s in result.spans]
+        report = rag.verify_answer(text)
+        assert report["hallucinations"], "the claim must not verify"
+        assert report["hallucinations"][0]["spans"] == d["spans"]

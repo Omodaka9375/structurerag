@@ -41,6 +41,7 @@ Python 3.10+. The core library has no dependencies. `sentence-transformers` is u
 | Sentence search | `search()` - points at exact sentences with char offsets |
 | Claim verification | `verify_answer()` / `verify_claim()` - fail-closed per-term licensing |
 | Hallucination detection | `detect_hallucinations()` - names the exact unexplained words |
+| Span-level output | `VerificationResult.spans` - char-offset regions marked grounded or not, no model |
 | Citations | `CitationEngine` - source references for every grounded segment |
 | Multi-hop reasoning | `reason()` - graph traversal across the hierarchy |
 | Lossless reconstruction | `reconstruct_text(doc_id)` - byte-exact source text |
@@ -51,6 +52,19 @@ Python 3.10+. The core library has no dependencies. `sentence-transformers` is u
 A claim is grounded only if **one single passage** accounts for **every content term** - the term itself, a morphological variant, or a synonym. Anything left over is reported in `unexplained_terms` and the claim is refused. Grounding is never pooled across passages. This makes the verifier deliberately conservative: a genuine paraphrase using a word the synonym list does not know is refused. Correct bias for a hallucination detector.
 
 For QA over a corpus use `search()`. Use `verify_answer()` for claim-sized grounding checks.
+
+### Span-level output
+
+Every verification result marks which parts of the claim the corpus accounts for, as character offsets - the same output shape as encoder-based detectors like LettuceDetect, without a model:
+
+```python
+result = rag.verifier.verify_claim(Claim(id="c", text=claim, start_pos=0, end_pos=len(claim)))
+for s in result.spans:
+    print("OK " if s.grounded else "BAD", s.start, s.end, s.terms, claim[s.start:s.end])
+# BAD 40 57 ['titanium', 'bearing']  titanium bearing.
+```
+
+Offsets are relative to the claim text. Ungrounded spans list the content words no single passage licensed; spans tile the claim from its first content word to the end.
 
 ## API
 

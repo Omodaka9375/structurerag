@@ -359,6 +359,7 @@ class StructureRAG:
                     'claim': result.claim_text,
                     'confidence': result.confidence,
                     'unexplained_terms': result.unexplained_terms,
+                    'spans': [s.to_dict() for s in result.spans],
                 })
 
         return report
