@@ -156,9 +156,12 @@ class GroundingVerifier:
         right for claim-sized checks, wrong for RAG auditing, where a summary
         sentence legitimately synthesizes facts scattered across the source
         document. This is the documented counterpart: every content term may
-        be licensed from anywhere in the corpus, and the contradiction check
-        runs against the corpus text. Used for span-level hallucination
-        detection (see benchmarks/ragtruth.py).
+        be licensed from anywhere in the corpus. The antonym contradiction
+        check is NOT run here - a news article legitimately contains both
+        sides of a contrast - so textual conflicts surface only through the
+        salience gate (fabricated proper nouns) and the corpus-story number
+        check. Used for span-level hallucination detection
+        (see benchmarks/ragtruth.py).
         """
         evidence = self._corpus_evidence()
         if evidence is None:
@@ -255,8 +258,8 @@ class GroundingVerifier:
         corpus_sentences = None
         verified_numbers = None
         if salient_only and evidence_override is not None:
-            corpus_sentences = re.split(
-                r'(?<=[.!?])\s+', self._normalize_text(evidence_override.content))
+            corpus_sentences = self._split_sentences(
+                self._normalize_text(evidence_override.content))
         unverified_numbers = self._unverified_numbers(
             claim.text, best_result, corpus_sentences=corpus_sentences)
         if salient_only:
@@ -330,7 +333,7 @@ class GroundingVerifier:
                     start = text.find(sentence, cursor)
                     if start == -1:
                         start = text.find(sentence)
-                    else:
+                    if start != -1:
                         cursor = start + len(sentence)
                     claim = Claim(
                         id=f"claim_{i}",
@@ -445,7 +448,8 @@ class GroundingVerifier:
         text = re.sub(r'(?<=\d)\s*,\s*(?=\d)', '', text)  # '3 , 000' -> '3,000'
         text = re.sub(r'(?<=\d)\s*\.\s*(?=\d)', '.', text)  # '3 . 50' -> '3.50'
         text = re.sub(r'(?<=\d),(?=\d)', '', text)        # 3,000 -> 3000
-        text = re.sub(r'\b0+(\d)', r'\1', text)           # 007 -> 7 (not 0.5)
+        # 007 -> 7 (not 0.5: no stripping after a digit or decimal point)
+        text = re.sub(r'(?<![\d.])0+(\d)', r'\1', text)
         text = re.sub(r'(\d+)\.(\d*?)0+\b', r'\1.\2', text)  # 3.50 -> 3.5
         text = re.sub(r'(\d+)\.(?!\d)', r'\1', text)      # 3. -> 3
         return text
@@ -731,21 +735,43 @@ class GroundingVerifier:
         ]
 
     @staticmethod
+    def _split_sentences(text: str) -> List[str]:
+        """Sentence split for corpus-story checks, tolerant of abbreviations.
+
+        A fragment starting with a lowercase letter or digit is a continuation
+        ('He died on Feb. 3, 2022, at home.' must not strand '2022' away from
+        'died'), so it is merged back into the previous sentence.
+        """
+        sentences = []
+        for fragment in re.split(r'(?<=[.!?])\s+', text):
+            if not fragment:
+                continue
+            first = fragment[:1]
+            if sentences and (first.islower() or first.isdigit()):
+                sentences[-1] += " " + fragment
+            else:
+                sentences.append(fragment)
+        return sentences
+
+    @staticmethod
     def _is_salient(token: str, claim_text: str) -> bool:
         """Salient terms are the classic carriers of a fabricated fact.
 
         Numbers are always salient. A word is salient when it appears
         capitalized in the claim at a non-sentence-start position - a proper
-        noun ('Noelle Velentzas', 'February') - or it carries a digit. Ordinary
-        lowercase vocabulary ('decision', 'criticized') is not: summaries
-        legitimately re-word, and flagging every paraphrase buries the signal.
+        noun ('Noelle Velentzas', 'February'). Ordinary lowercase vocabulary
+        ('decision', 'criticized') is not: summaries legitimately re-word, and
+        flagging every paraphrase buries the signal. Claim-start capitals are
+        deliberately NOT salient: QA answers routinely open with ordinary
+        sentence words, and measuring on RAGTruth showed the precision loss
+        outweighs the recall gain.
         """
         if any(ch.isdigit() for ch in token):
             return True
         for m in re.finditer(rf"\b{re.escape(token)}\b", claim_text,
                              re.IGNORECASE):
             prefix = claim_text[:m.start()]
-            segment = re.split(r"[.!?!\n]\s*", prefix)[-1]
+            segment = re.split(r'[.!?!\n\"\u201d]\s*', prefix)[-1]
             if segment.strip() and m.group(0)[0].isupper():
                 return True
         return False

@@ -144,9 +144,9 @@ We ran the LettuceDetect protocol (span-level precision/recall/F1, overlap match
 
 | RAGTruth test | precision | recall | F1 |
 |---|---:|---:|---:|
-| **StructureRAG span-level (all)** | 10.1% | 24.6% | **14.4%** |
-| StructureRAG span-level (QA) | 13.6% | 37.9% | 20.0% |
-| StructureRAG claim-level (all) | 47.2% | 82.0% | 59.9% |
+| **StructureRAG span-level (all)** | 11.9% | 21.9% | **15.5%** |
+| StructureRAG span-level (QA) | 19.0% | 30.2% | 23.3% |
+| StructureRAG claim-level (all) | 50.3% | 76.5% | 60.7% |
 | LettuceDetect-Large (span, reference) | 80.7% | 77.7% | **79.2%** |
 
 That gap is the measured shape of the product boundary. The refusals our verifier makes on clean text are overwhelmingly legitimate paraphrases ("follows" for "came after", "criticized" for "attacked") - exactly what an NLI model like LettuceDetect resolves and a lexical system cannot. What the lexical gate *does* catch deterministically at zero cost are fabricated entities and wrong numbers attached to an otherwise-supported story (claim-level F1 59.9). If your hallucinations are paraphrase-shaped, you need a model; if they are fabricated facts, strict grounding finds them with no model and no GPU. Both statements are now measured, not claimed.
