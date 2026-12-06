@@ -1,0 +1,19 @@
+# Requirements for StructureRAG benchmarks and comparisons
+
+# Core dependencies (none required for basic StructureRAG)
+
+# Optional: PDF support
+pdfplumber>=0.9
+
+# Development dependencies
+pytest>=7.0
+pytest-cov>=4.0
+
+# Benchmark dependencies (for comparing with embedding-based RAG)
+sentence-transformers>=2.2.0
+numpy>=1.21.0
+scikit-learn>=1.0
+
+# For better text processing (optional)
+# nltk>=3.7
+# spacy>=3.4

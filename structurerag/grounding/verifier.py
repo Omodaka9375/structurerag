@@ -1,0 +1,467 @@
+"""
+Grounding Verifier: Verifies LLM claims against HSF knowledge base.
+
+This is the core innovation - deterministic verification of LLM outputs
+by checking if claims can be traced back to source structures.
+"""
+
+import re
+from typing import List, Dict, Optional, Set, Any
+from dataclasses import dataclass, field
+from ..core.hsf import HolisticStructuralForm
+from ..semantic import SemanticExpander, create_default_expander
+from .retriever import StructureRetriever, SearchResult
+
+
+@dataclass
+class Claim:
+    """A single claim extracted from text."""
+    id: str
+    text: str
+    start_pos: int
+    end_pos: int
+    confidence: float = 1.0
+
+
+@dataclass
+class VerificationResult:
+    """Result of verifying a claim against HSF."""
+    claim_id: str
+    claim_text: str
+    is_verified: bool
+    confidence: float
+    supporting_evidence: List[SearchResult]
+    contradicting_evidence: List[SearchResult]
+    source_references: List[Dict[str, Any]]
+    unexplained_terms: List[str] = field(default_factory=list)
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            'claim_id': self.claim_id,
+            'claim_text': self.claim_text,
+            'is_verified': self.is_verified,
+            'confidence': self.confidence,
+            'supporting_evidence': [e.to_dict() for e in self.supporting_evidence],
+            'contradicting_evidence': [e.to_dict() for e in self.contradicting_evidence],
+            'source_references': self.source_references,
+            'unexplained_terms': self.unexplained_terms,
+        }
+
+
+class GroundingVerifier:
+    """
+    Verifies claims from LLM outputs against the HSF knowledge base.
+    
+    Key capabilities:
+    - Extract claims from text
+    - Match claims against structured knowledge
+    - Detect hallucinations (unverified claims)
+    - Provide source citations for verified claims
+    - Calculate grounding confidence scores
+    """
+    
+    def __init__(self, hsf: Optional[HolisticStructuralForm] = None,
+                 retriever: Optional['StructureRetriever'] = None,
+                 document_ids: Optional[List[str]] = None,
+                 semantic_expander: Optional[SemanticExpander] = None):
+        """
+        Args:
+            hsf: The knowledge base to verify against. Optional when
+                ``retriever`` is supplied; a corpus-wide verifier has no single
+                document to name.
+            retriever: Retriever to use. Pass the corpus-level retriever so
+                verification scores sit on the same scale as search scores.
+                Defaults to a private BM25 index over ``hsf`` alone.
+            document_ids: Restrict evidence to these documents. Use alongside a
+                shared corpus retriever to keep evidence inside one document.
+            semantic_expander: Defines which paraphrases count as the same claim.
+                The retriever's own expander is reused when one is available, so
+                verification and retrieval agree on what a word means.
+        """
+        if hsf is None and retriever is None:
+            raise ValueError("GroundingVerifier needs either hsf or retriever")
+
+        self.hsf = hsf
+        self.document_ids = list(document_ids) if document_ids is not None else None
+        self.retriever = retriever or StructureRetriever(hsf)
+        self.semantic_expander = (
+            semantic_expander
+            or getattr(self.retriever, 'semantic_expander', None)
+            or create_default_expander()
+        )
+    
+    def verify_text(self, text: str, claim_extraction_method: str = "sentence") -> List[VerificationResult]:
+        """
+        Verify all claims in a text against the HSF.
+        
+        Args:
+            text: The text containing claims to verify
+            claim_extraction_method: How to extract claims ("sentence", "clause", "full")
+            
+        Returns:
+            List of VerificationResult for each claim
+        """
+        claims = self._extract_claims(text, claim_extraction_method)
+        results = []
+        
+        for claim in claims:
+            result = self.verify_claim(claim)
+            results.append(result)
+        
+        return results
+    
+    def verify_claim(self, claim: Claim) -> VerificationResult:
+        """
+        Verify a single claim against the HSF.
+
+        Verification requires that the claim content actually aligns with
+        the retrieved evidence, not just that keywords overlap. A claim
+        that contradicts the source is rejected even if many words match.
+
+        Args:
+            claim: The claim to verify
+
+        Returns:
+            VerificationResult with verification status and evidence
+        """
+        # Search for relevant evidence (broad search). Thresholds sit on the
+        # squashed score scale: see grounding/SCORING.md for raw equivalents.
+        search_results = self.retriever.search(
+            query=claim.text,
+            top_k=5,
+            fuzzy_threshold=0.20,
+            document_ids=self.document_ids,
+        )
+
+        # Classify each result. Anything left unexplained is handled by the
+        # licensing gate below, not by this loop.
+        supporting = []
+        contradicting = []
+
+        for result in search_results:
+            if self._has_conflict(claim.text, result.content):
+                contradicting.append(result)
+            elif result.score >= 0.35:
+                supporting.append(result)
+
+        # Licensing is per passage, never pooled. Pooling across retrieved
+        # passages would let a term be "explained" by an unrelated sentence: a
+        # claim about water could borrow 'increases' from a sentence about
+        # coffee. One passage must account for the whole claim.
+        unexplained = self._unexplained_against_best(claim.text, supporting)
+
+        confidence = self._calculate_confidence(claim, supporting, contradicting, unexplained)
+        is_verified = (
+            len(supporting) > 0
+            and len(contradicting) == 0
+            and not unexplained
+            and confidence >= 0.35
+        )
+
+        # Build source references
+        source_refs = []
+        for result in supporting[:3]:
+            source_refs.append({
+                'feature_id': result.feature_id,
+                'feature_type': result.feature_type,
+                'content': result.content,
+                'path': result.path,
+                'relevance_score': result.score,
+                'document_id': result.metadata.get('document_id')
+            })
+
+        return VerificationResult(
+            claim_id=claim.id,
+            claim_text=claim.text,
+            is_verified=is_verified,
+            confidence=confidence,
+            supporting_evidence=supporting,
+            contradicting_evidence=contradicting,
+            source_references=source_refs,
+            unexplained_terms=sorted(unexplained),
+        )
+    
+    def _extract_claims(self, text: str, method: str) -> List[Claim]:
+        """Extract individual claims from text."""
+        claims = []
+        
+        if method == "sentence":
+            # Split by sentence boundaries
+            sentences = re.split(r'(?<=[.!?])\s+', text)
+            for i, sentence in enumerate(sentences):
+                sentence = sentence.strip()
+                if sentence and len(sentence) > 10:  # Skip very short sentences
+                    claim = Claim(
+                        id=f"claim_{i}",
+                        text=sentence,
+                        start_pos=text.find(sentence),
+                        end_pos=text.find(sentence) + len(sentence)
+                    )
+                    claims.append(claim)
+        
+        elif method == "clause":
+            # Split by clauses (simplified)
+            clauses = re.split(r'[,;:]\s+', text)
+            for i, clause in enumerate(clauses):
+                clause = clause.strip()
+                if clause and len(clause) > 20:
+                    claim = Claim(
+                        id=f"claim_{i}",
+                        text=clause,
+                        start_pos=text.find(clause),
+                        end_pos=text.find(clause) + len(clause)
+                    )
+                    claims.append(claim)
+        
+        else:  # full
+            # Treat entire text as one claim
+            claims.append(Claim(
+                id="claim_full",
+                text=text,
+                start_pos=0,
+                end_pos=len(text)
+            ))
+        
+        return claims
+    
+    # ── Negation / antonym dictionaries for contradiction detection ────────
+
+    _NEGATION_WORDS = frozenset({
+        'not', 'no', 'never', 'neither', 'nor', 'cannot', 'unable',
+        'without', 'lack', 'lacks', 'lacking', 'absent',
+        "don't", "doesn't", "didn't", "won't", "wouldn't", "isn't",
+        "aren't", "wasn't", "weren't", "haven't", "hasn't", "hadn't",
+    })
+
+    # Phrases that negate whatever follows them
+    _NEGATION_PHRASES = [
+        'instead of', 'rather than', 'as opposed to', 'unlike',
+        'not use', 'not using', 'does not use', 'without using',
+        'no need for', 'eliminates the need for', 'replaces',
+    ]
+
+    _ANTONYM_PAIRS = [
+        ('deterministic', 'non-deterministic'), ('deterministic', 'stochastic'),
+        ('deterministic', 'probabilistic'),
+        ('structure-based', 'embedding-based'), ('structure', 'embedding'),
+        ('structural', 'embedding'), ('structural', 'vector'),
+        ('lossless', 'lossy'),
+        ('fast', 'slow'), ('efficient', 'inefficient'),
+        ('exact', 'approximate'), ('precise', 'imprecise'),
+        ('include', 'exclude'),
+        ('enable', 'disable'), ('allow', 'prevent'),
+        ('increase', 'decrease'), ('improve', 'degrade'),
+    ]
+
+    _STOP_WORDS = frozenset({
+        'the', 'a', 'an', 'is', 'are', 'was', 'were', 'be', 'been',
+        'being', 'have', 'has', 'had', 'do', 'does', 'did', 'will',
+        'would', 'could', 'should', 'may', 'might', 'shall', 'can',
+        'and', 'or', 'but', 'if', 'of', 'at', 'by', 'for', 'with',
+        'about', 'to', 'from', 'in', 'on', 'that', 'this', 'it',
+        'its', 'as', 'into', 'through',
+    })
+
+    def _tokenize_for_comparison(self, text: str) -> set:
+        """Tokenize text into a lowercase word set for comparison."""
+        return set(re.findall(r"\b\w+(?:'\w+)?\b", text.lower()))
+
+    def _is_negated_in_text(self, term: str, text: str) -> bool:
+        """Check if a term is negated by a preceding phrase in the text."""
+        text_lower = text.lower()
+        term_lower = term.lower()
+        if term_lower not in text_lower:
+            return False
+        for phrase in self._NEGATION_PHRASES:
+            pattern = phrase + r'\s+(?:\w+\s+){0,3}' + re.escape(term_lower)
+            if re.search(pattern, text_lower):
+                return True
+        return False
+
+    def _has_conflict(self, claim: str, evidence: str) -> bool:
+        """
+        True when this evidence asserts the opposite of the claim.
+
+        Detects two asymmetries: a negation carried by exactly one side while
+        the rest of the content matches, and an antonym pair where each side
+        carries a different member.
+
+        This is an asymmetry detector, not a general contradiction detector.
+        A single-verb reversal ("increases" versus "suppresses") carries no
+        negation and no listed antonym pair, so it is not caught here; the
+        licensing gate in _unexplained_terms is what refuses such a claim.
+        """
+        claim_words = self._tokenize_for_comparison(claim)
+        evidence_words = self._tokenize_for_comparison(evidence)
+
+        claim_negations = claim_words & self._NEGATION_WORDS
+        evidence_negations = evidence_words & self._NEGATION_WORDS
+        content_claim = claim_words - self._NEGATION_WORDS
+        content_evidence = evidence_words - self._NEGATION_WORDS
+
+        if (content_claim & content_evidence) and (claim_negations ^ evidence_negations):
+            return True
+
+        claim_lower = claim.lower()
+        evidence_lower = evidence.lower()
+        for a, b in self._ANTONYM_PAIRS:
+            a_in_claim, b_in_claim = a in claim_lower, b in claim_lower
+            a_in_ev, b_in_ev = a in evidence_lower, b in evidence_lower
+
+            # Each side asserts a different member of the pair.
+            if a_in_claim and not b_in_claim and b_in_ev and not a_in_ev:
+                return True
+            if b_in_claim and not a_in_claim and a_in_ev and not b_in_ev:
+                return True
+
+            # Evidence carries both, one of them negated, and the claim asserts
+            # the negated member outright.
+            if a_in_ev and b_in_ev:
+                if a_in_claim and not b_in_claim and self._is_negated_in_text(a, evidence):
+                    return True
+                if b_in_claim and not a_in_claim and self._is_negated_in_text(b, evidence):
+                    return True
+
+        return False
+
+    def _normalize_terms(self, terms: Set[str]) -> Set[str]:
+        """
+        Widen a term set to everything it licenses, using the same expansion
+        retrieval uses: the term itself, its morphological forms, and its
+        synonym group. Both sides of the comparison go through this, so
+        'embeddings' in a claim matches 'embedding' in the evidence.
+        """
+        out: Set[str] = set()
+        for term in terms:
+            out.add(term)
+            out.update(self.semantic_expander.morphological_variants(term))
+            group = self.semantic_expander.synonym_groups.get(term)
+            if group is not None:
+                out.update(group.all_terms())
+        return out
+
+    def _evidence_vocabulary(self, result: SearchResult) -> Set[str]:
+        """Every content term one passage can account for."""
+        words = self._tokenize_for_comparison(result.content)
+        return self._normalize_terms(words - self._STOP_WORDS)
+
+    def _unexplained_against_best(self, claim: str,
+                                  supporting: List[SearchResult]) -> Set[str]:
+        """
+        Content terms no single supporting passage can account for.
+
+        Each supporting passage is tested alone and the best (fewest unexplained
+        terms) wins; ties prefer the higher-scoring passage, so the result is
+        reproducible. Grounding means *some* passage entails the claim, which one
+        passage must do on its own.
+
+        A hallucinated sentence usually reuses most of a real sentence and swaps
+        in one word. Token overlap stays high, so overlap alone cannot find it;
+        what survives is the word that came from nowhere. An antonym list cannot
+        catch it either, because that word contradicts nothing — it is simply
+        absent from the corpus. Per-term licensing does, and needs no list.
+        """
+        if not supporting:
+            # Nothing was retrieved, so nothing in the claim is explained.
+            return self._unexplained_terms(claim, set())
+
+        scored = [
+            (self._unexplained_terms(claim, self._evidence_vocabulary(result)), result.score)
+            for result in supporting
+        ]
+        # Fewest unexplained terms wins; ties go to the higher-scoring passage.
+        unexplained, _ = min(scored, key=lambda pair: (len(pair[0]), -pair[1]))
+        return unexplained
+
+    def _unexplained_terms(self, claim: str, evidence_vocab: Set[str]) -> Set[str]:
+        """
+        Content terms of ``claim`` not licensed by ``evidence_vocab``.
+
+        A term is licensed when any of its own forms — the term itself, its
+        morphological variants, or a member of its synonym group — is present.
+        Both sides pass through _normalize_terms, so 'embeddings' in a claim is
+        satisfied by 'embedding' in the passage.
+        """
+        unexplained: Set[str] = set()
+        for term in self._tokenize_for_comparison(claim) - self._STOP_WORDS:
+            # One form in the evidence is enough; a claim term is not required
+            # to appear in every one of its own forms.
+            if not (self._normalize_terms({term}) & evidence_vocab):
+                unexplained.add(term)
+        return unexplained
+
+    def _calculate_confidence(self, claim: Claim,
+                             supporting: List[SearchResult],
+                             contradicting: List[SearchResult],
+                             unexplained: Set[str]) -> float:
+        """
+        Confidence, damped by how much of the claim the corpus cannot explain.
+
+        Retrieval scores are already capped at 1.0, so confidence without this
+        damping reached 1.0 for sentences containing a fabricated term. A claim
+        is trusted in proportion to the share of its own terms the evidence
+        accounts for.
+        """
+        if contradicting:
+            # Contradicting evidence dominates; confidence is near zero.
+            return max(0.0, 0.1 - 0.05 * len(contradicting))
+
+        if not supporting:
+            return 0.0
+
+        claim_terms = self._tokenize_for_comparison(claim.text) - self._STOP_WORDS
+        if not claim_terms:
+            return 0.0
+
+        # Base confidence from the best supporting passage.
+        base = max(s.score for s in supporting)
+        base += min(0.2, len(supporting) * 0.05)  # independent corroboration
+
+        coverage = (len(claim_terms) - len(unexplained & claim_terms)) / len(claim_terms)
+        return max(0.0, min(1.0, base * coverage))
+    
+    def detect_hallucinations(self, text: str) -> List[Dict[str, Any]]:
+        """
+        Detect potentially hallucinated content in text.
+        
+        Returns list of unverified claims that may be hallucinations.
+        """
+        results = self.verify_text(text)
+        
+        hallucinations = []
+        for result in results:
+            if not result.is_verified and result.confidence < 0.5:
+                hallucinations.append({
+                    'claim': result.claim_text,
+                    'confidence': result.confidence,
+                    'reason': 'No supporting evidence found in knowledge base',
+                    'suggestion': 'Verify this claim against source documents'
+                })
+        
+        return hallucinations
+    
+    def generate_citation_report(self, text: str) -> Dict[str, Any]:
+        """
+        Generate a comprehensive citation report for text.
+        
+        Shows which parts of the text are grounded and which are not.
+        """
+        results = self.verify_text(text)
+        
+        report = {
+            'total_claims': len(results),
+            'verified_claims': sum(1 for r in results if r.is_verified),
+            'unverified_claims': sum(1 for r in results if not r.is_verified),
+            'average_confidence': sum(r.confidence for r in results) / len(results) if results else 0,
+            'claims': []
+        }
+        
+        for result in results:
+            report['claims'].append({
+                'text': result.claim_text,
+                'verified': result.is_verified,
+                'confidence': result.confidence,
+                'sources': result.source_references
+            })
+        
+        return report

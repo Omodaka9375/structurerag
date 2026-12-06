@@ -1,0 +1,4135 @@
+{
+  "document_id": "doc_1",
+  "title": "StructureRAG Overview",
+  "elementary_features": {
+    "e2ea440a9c18e53c": {
+      "id": "e2ea440a9c18e53c",
+      "value": "StructureRAG",
+      "type": "word",
+      "position": 0,
+      "metadata": {
+        "char_start": 5,
+        "char_end": 17,
+        "sep": "\n    "
+      }
+    },
+    "df42eddc8a36fb92": {
+      "id": "df42eddc8a36fb92",
+      "value": "is",
+      "type": "word",
+      "position": 1,
+      "metadata": {
+        "char_start": 18,
+        "char_end": 20,
+        "sep": " "
+      }
+    },
+    "a67409e363909618": {
+      "id": "a67409e363909618",
+      "value": "a",
+      "type": "word",
+      "position": 2,
+      "metadata": {
+        "char_start": 21,
+        "char_end": 22,
+        "sep": " "
+      }
+    },
+    "0ccbb182d7d184dd": {
+      "id": "0ccbb182d7d184dd",
+      "value": "novel",
+      "type": "word",
+      "position": 3,
+      "metadata": {
+        "char_start": 23,
+        "char_end": 28,
+        "sep": " "
+      }
+    },
+    "fa099072e747f95f": {
+      "id": "fa099072e747f95f",
+      "value": "approach",
+      "type": "word",
+      "position": 4,
+      "metadata": {
+        "char_start": 29,
+        "char_end": 37,
+        "sep": " "
+      }
+    },
+    "3e3f24c6f3f4fb95": {
+      "id": "3e3f24c6f3f4fb95",
+      "value": "to",
+      "type": "word",
+      "position": 5,
+      "metadata": {
+        "char_start": 38,
+        "char_end": 40,
+        "sep": " "
+      }
+    },
+    "24e563d33e94b653": {
+      "id": "24e563d33e94b653",
+      "value": "retrieval",
+      "type": "word",
+      "position": 6,
+      "metadata": {
+        "char_start": 41,
+        "char_end": 50,
+        "sep": " "
+      }
+    },
+    "95b8a9f25045ce8a": {
+      "id": "95b8a9f25045ce8a",
+      "value": "-",
+      "type": "word",
+      "position": 7,
+      "metadata": {
+        "char_start": 50,
+        "char_end": 51,
+        "sep": ""
+      }
+    },
+    "d3c42f8dacdeefea": {
+      "id": "d3c42f8dacdeefea",
+      "value": "augmented",
+      "type": "word",
+      "position": 8,
+      "metadata": {
+        "char_start": 51,
+        "char_end": 60,
+        "sep": ""
+      }
+    },
+    "a02ac30199f45bf2": {
+      "id": "a02ac30199f45bf2",
+      "value": "generation",
+      "type": "word",
+      "position": 9,
+      "metadata": {
+        "char_start": 61,
+        "char_end": 71,
+        "sep": " "
+      }
+    },
+    "cb55cb48db783dd0": {
+      "id": "cb55cb48db783dd0",
+      "value": "that",
+      "type": "word",
+      "position": 10,
+      "metadata": {
+        "char_start": 72,
+        "char_end": 76,
+        "sep": " "
+      }
+    },
+    "63eff69aec161efe": {
+      "id": "63eff69aec161efe",
+      "value": "uses",
+      "type": "word",
+      "position": 11,
+      "metadata": {
+        "char_start": 77,
+        "char_end": 81,
+        "sep": " "
+      }
+    },
+    "90d1f2547b157535": {
+      "id": "90d1f2547b157535",
+      "value": "deterministic",
+      "type": "word",
+      "position": 12,
+      "metadata": {
+        "char_start": 86,
+        "char_end": 99,
+        "sep": "\n    "
+      }
+    },
+    "ca049b094f6934bd": {
+      "id": "ca049b094f6934bd",
+      "value": "structural",
+      "type": "word",
+      "position": 13,
+      "metadata": {
+        "char_start": 100,
+        "char_end": 110,
+        "sep": " "
+      }
+    },
+    "dcdcb6f5dc31f887": {
+      "id": "dcdcb6f5dc31f887",
+      "value": "forms",
+      "type": "word",
+      "position": 14,
+      "metadata": {
+        "char_start": 111,
+        "char_end": 116,
+        "sep": " "
+      }
+    },
+    "bb4b2742d161b3e6": {
+      "id": "bb4b2742d161b3e6",
+      "value": "instead",
+      "type": "word",
+      "position": 15,
+      "metadata": {
+        "char_start": 117,
+        "char_end": 124,
+        "sep": " "
+      }
+    },
+    "f2b3dec724929b4b": {
+      "id": "f2b3dec724929b4b",
+      "value": "of",
+      "type": "word",
+      "position": 16,
+      "metadata": {
+        "char_start": 125,
+        "char_end": 127,
+        "sep": " "
+      }
+    },
+    "d5d9b936f5eaa2bf": {
+      "id": "d5d9b936f5eaa2bf",
+      "value": "embeddings",
+      "type": "word",
+      "position": 17,
+      "metadata": {
+        "char_start": 128,
+        "char_end": 138,
+        "sep": " "
+      }
+    },
+    "bea7cfdb9f3e4a96": {
+      "id": "bea7cfdb9f3e4a96",
+      "value": ".",
+      "type": "word",
+      "position": 18,
+      "metadata": {
+        "char_start": 138,
+        "char_end": 139,
+        "sep": ""
+      }
+    },
+    "c93dd49f1ec730c4": {
+      "id": "c93dd49f1ec730c4",
+      "value": "The",
+      "type": "word",
+      "position": 19,
+      "metadata": {
+        "char_start": 140,
+        "char_end": 143,
+        "sep": " "
+      }
+    },
+    "cf51a12a7c39475c": {
+      "id": "cf51a12a7c39475c",
+      "value": "Holistic",
+      "type": "word",
+      "position": 20,
+      "metadata": {
+        "char_start": 144,
+        "char_end": 152,
+        "sep": " "
+      }
+    },
+    "64663dcc6e273a5d": {
+      "id": "64663dcc6e273a5d",
+      "value": "Structural",
+      "type": "word",
+      "position": 21,
+      "metadata": {
+        "char_start": 153,
+        "char_end": 163,
+        "sep": " "
+      }
+    },
+    "e0379eb9b3d9a6f3": {
+      "id": "e0379eb9b3d9a6f3",
+      "value": "Form",
+      "type": "word",
+      "position": 22,
+      "metadata": {
+        "char_start": 164,
+        "char_end": 168,
+        "sep": " "
+      }
+    },
+    "49b185e7205d8738": {
+      "id": "49b185e7205d8738",
+      "value": "(",
+      "type": "word",
+      "position": 23,
+      "metadata": {
+        "char_start": 173,
+        "char_end": 174,
+        "sep": "\n    "
+      }
+    },
+    "e351931ea6557471": {
+      "id": "e351931ea6557471",
+      "value": "HSF",
+      "type": "word",
+      "position": 24,
+      "metadata": {
+        "char_start": 174,
+        "char_end": 177,
+        "sep": ""
+      }
+    },
+    "9dceb5eee777e8c6": {
+      "id": "9dceb5eee777e8c6",
+      "value": ")",
+      "type": "word",
+      "position": 25,
+      "metadata": {
+        "char_start": 177,
+        "char_end": 178,
+        "sep": ""
+      }
+    },
+    "69a1eeaa8d7ad897": {
+      "id": "69a1eeaa8d7ad897",
+      "value": "representation",
+      "type": "word",
+      "position": 26,
+      "metadata": {
+        "char_start": 179,
+        "char_end": 193,
+        "sep": " "
+      }
+    },
+    "815ccd8f02d0ecd1": {
+      "id": "815ccd8f02d0ecd1",
+      "value": "enables",
+      "type": "word",
+      "position": 27,
+      "metadata": {
+        "char_start": 194,
+        "char_end": 201,
+        "sep": " "
+      }
+    },
+    "2ed8de3c2a079e27": {
+      "id": "2ed8de3c2a079e27",
+      "value": "lossless",
+      "type": "word",
+      "position": 28,
+      "metadata": {
+        "char_start": 202,
+        "char_end": 210,
+        "sep": " "
+      }
+    },
+    "5cf2aac2969ba84c": {
+      "id": "5cf2aac2969ba84c",
+      "value": "transformation",
+      "type": "word",
+      "position": 29,
+      "metadata": {
+        "char_start": 211,
+        "char_end": 225,
+        "sep": " "
+      }
+    },
+    "6236f5772d7c4b07": {
+      "id": "6236f5772d7c4b07",
+      "value": "of",
+      "type": "word",
+      "position": 30,
+      "metadata": {
+        "char_start": 226,
+        "char_end": 228,
+        "sep": " "
+      }
+    },
+    "73d5881b2f85b3e1": {
+      "id": "73d5881b2f85b3e1",
+      "value": "text",
+      "type": "word",
+      "position": 31,
+      "metadata": {
+        "char_start": 229,
+        "char_end": 233,
+        "sep": " "
+      }
+    },
+    "ec260cc4e0605146": {
+      "id": "ec260cc4e0605146",
+      "value": "into",
+      "type": "word",
+      "position": 32,
+      "metadata": {
+        "char_start": 234,
+        "char_end": 238,
+        "sep": " "
+      }
+    },
+    "a39ef32dc8cd9587": {
+      "id": "a39ef32dc8cd9587",
+      "value": "hierarchical",
+      "type": "word",
+      "position": 33,
+      "metadata": {
+        "char_start": 239,
+        "char_end": 251,
+        "sep": " "
+      }
+    },
+    "ec4e67e0e2358af8": {
+      "id": "ec4e67e0e2358af8",
+      "value": "structures",
+      "type": "word",
+      "position": 34,
+      "metadata": {
+        "char_start": 252,
+        "char_end": 262,
+        "sep": " "
+      }
+    },
+    "b35a8dd000425c7b": {
+      "id": "b35a8dd000425c7b",
+      "value": ".",
+      "type": "word",
+      "position": 35,
+      "metadata": {
+        "char_start": 262,
+        "char_end": 263,
+        "sep": ""
+      }
+    },
+    "832d62fbd7521df6": {
+      "id": "832d62fbd7521df6",
+      "value": "The",
+      "type": "word",
+      "position": 36,
+      "metadata": {
+        "char_start": 273,
+        "char_end": 276,
+        "sep": "\n    \n    "
+      }
+    },
+    "933be51b68dd1bb0": {
+      "id": "933be51b68dd1bb0",
+      "value": "key",
+      "type": "word",
+      "position": 37,
+      "metadata": {
+        "char_start": 277,
+        "char_end": 280,
+        "sep": " "
+      }
+    },
+    "aa6474554768950f": {
+      "id": "aa6474554768950f",
+      "value": "advantage",
+      "type": "word",
+      "position": 38,
+      "metadata": {
+        "char_start": 281,
+        "char_end": 290,
+        "sep": " "
+      }
+    },
+    "a36ada40531ad261": {
+      "id": "a36ada40531ad261",
+      "value": "of",
+      "type": "word",
+      "position": 39,
+      "metadata": {
+        "char_start": 291,
+        "char_end": 293,
+        "sep": " "
+      }
+    },
+    "2255a2883818d4a1": {
+      "id": "2255a2883818d4a1",
+      "value": "StructureRAG",
+      "type": "word",
+      "position": 40,
+      "metadata": {
+        "char_start": 294,
+        "char_end": 306,
+        "sep": " "
+      }
+    },
+    "0456b776fa117209": {
+      "id": "0456b776fa117209",
+      "value": "is",
+      "type": "word",
+      "position": 41,
+      "metadata": {
+        "char_start": 307,
+        "char_end": 309,
+        "sep": " "
+      }
+    },
+    "c5e78506a188ea98": {
+      "id": "c5e78506a188ea98",
+      "value": "full",
+      "type": "word",
+      "position": 42,
+      "metadata": {
+        "char_start": 310,
+        "char_end": 314,
+        "sep": " "
+      }
+    },
+    "0bdd069a770451d5": {
+      "id": "0bdd069a770451d5",
+      "value": "traceability",
+      "type": "word",
+      "position": 43,
+      "metadata": {
+        "char_start": 315,
+        "char_end": 327,
+        "sep": " "
+      }
+    },
+    "1443ac86d6310f4f": {
+      "id": "1443ac86d6310f4f",
+      "value": ".",
+      "type": "word",
+      "position": 44,
+      "metadata": {
+        "char_start": 327,
+        "char_end": 328,
+        "sep": ""
+      }
+    },
+    "a799868bfa02adbc": {
+      "id": "a799868bfa02adbc",
+      "value": "Every",
+      "type": "word",
+      "position": 45,
+      "metadata": {
+        "char_start": 329,
+        "char_end": 334,
+        "sep": " "
+      }
+    },
+    "8bd1d4bf9a18ed3a": {
+      "id": "8bd1d4bf9a18ed3a",
+      "value": "answer",
+      "type": "word",
+      "position": 46,
+      "metadata": {
+        "char_start": 335,
+        "char_end": 341,
+        "sep": " "
+      }
+    },
+    "16c20f3a34619042": {
+      "id": "16c20f3a34619042",
+      "value": "can",
+      "type": "word",
+      "position": 47,
+      "metadata": {
+        "char_start": 342,
+        "char_end": 345,
+        "sep": " "
+      }
+    },
+    "6f8956a66e5de12f": {
+      "id": "6f8956a66e5de12f",
+      "value": "be",
+      "type": "word",
+      "position": 48,
+      "metadata": {
+        "char_start": 346,
+        "char_end": 348,
+        "sep": " "
+      }
+    },
+    "f65556dff1400a78": {
+      "id": "f65556dff1400a78",
+      "value": "traced",
+      "type": "word",
+      "position": 49,
+      "metadata": {
+        "char_start": 349,
+        "char_end": 355,
+        "sep": " "
+      }
+    },
+    "7282474e57dfdb75": {
+      "id": "7282474e57dfdb75",
+      "value": "back",
+      "type": "word",
+      "position": 50,
+      "metadata": {
+        "char_start": 360,
+        "char_end": 364,
+        "sep": "\n    "
+      }
+    },
+    "8aa245578c286fc3": {
+      "id": "8aa245578c286fc3",
+      "value": "to",
+      "type": "word",
+      "position": 51,
+      "metadata": {
+        "char_start": 365,
+        "char_end": 367,
+        "sep": " "
+      }
+    },
+    "1c992476b6318cf3": {
+      "id": "1c992476b6318cf3",
+      "value": "its",
+      "type": "word",
+      "position": 52,
+      "metadata": {
+        "char_start": 368,
+        "char_end": 371,
+        "sep": " "
+      }
+    },
+    "0668111dfba1ec62": {
+      "id": "0668111dfba1ec62",
+      "value": "source",
+      "type": "word",
+      "position": 53,
+      "metadata": {
+        "char_start": 372,
+        "char_end": 378,
+        "sep": " "
+      }
+    },
+    "53fe2eac4ce96e7c": {
+      "id": "53fe2eac4ce96e7c",
+      "value": "document",
+      "type": "word",
+      "position": 54,
+      "metadata": {
+        "char_start": 379,
+        "char_end": 387,
+        "sep": " "
+      }
+    },
+    "38ed49f7d0aa6f12": {
+      "id": "38ed49f7d0aa6f12",
+      "value": "with",
+      "type": "word",
+      "position": 55,
+      "metadata": {
+        "char_start": 388,
+        "char_end": 392,
+        "sep": " "
+      }
+    },
+    "bce3df54f83ee2ab": {
+      "id": "bce3df54f83ee2ab",
+      "value": "exact",
+      "type": "word",
+      "position": 56,
+      "metadata": {
+        "char_start": 393,
+        "char_end": 398,
+        "sep": " "
+      }
+    },
+    "8b99493d4883e93a": {
+      "id": "8b99493d4883e93a",
+      "value": "citations",
+      "type": "word",
+      "position": 57,
+      "metadata": {
+        "char_start": 399,
+        "char_end": 408,
+        "sep": " "
+      }
+    },
+    "efa14b07400e4176": {
+      "id": "efa14b07400e4176",
+      "value": ".",
+      "type": "word",
+      "position": 58,
+      "metadata": {
+        "char_start": 408,
+        "char_end": 409,
+        "sep": ""
+      }
+    },
+    "019e2f06e24142f8": {
+      "id": "019e2f06e24142f8",
+      "value": "This",
+      "type": "word",
+      "position": 59,
+      "metadata": {
+        "char_start": 410,
+        "char_end": 414,
+        "sep": " "
+      }
+    },
+    "7023925b9a61bcdc": {
+      "id": "7023925b9a61bcdc",
+      "value": "is",
+      "type": "word",
+      "position": 60,
+      "metadata": {
+        "char_start": 415,
+        "char_end": 417,
+        "sep": " "
+      }
+    },
+    "39710c729c6ba71c": {
+      "id": "39710c729c6ba71c",
+      "value": "particularly",
+      "type": "word",
+      "position": 61,
+      "metadata": {
+        "char_start": 418,
+        "char_end": 430,
+        "sep": " "
+      }
+    },
+    "e6ed940e1da6274e": {
+      "id": "e6ed940e1da6274e",
+      "value": "important",
+      "type": "word",
+      "position": 62,
+      "metadata": {
+        "char_start": 431,
+        "char_end": 440,
+        "sep": " "
+      }
+    },
+    "89a48a6d2cc75108": {
+      "id": "89a48a6d2cc75108",
+      "value": "in",
+      "type": "word",
+      "position": 63,
+      "metadata": {
+        "char_start": 441,
+        "char_end": 443,
+        "sep": " "
+      }
+    },
+    "0d38df082d1dbc8c": {
+      "id": "0d38df082d1dbc8c",
+      "value": "domains",
+      "type": "word",
+      "position": 64,
+      "metadata": {
+        "char_start": 448,
+        "char_end": 455,
+        "sep": "\n    "
+      }
+    },
+    "c6c3aeb363b61011": {
+      "id": "c6c3aeb363b61011",
+      "value": "like",
+      "type": "word",
+      "position": 65,
+      "metadata": {
+        "char_start": 456,
+        "char_end": 460,
+        "sep": " "
+      }
+    },
+    "37ecf72699329c3c": {
+      "id": "37ecf72699329c3c",
+      "value": "law",
+      "type": "word",
+      "position": 66,
+      "metadata": {
+        "char_start": 461,
+        "char_end": 464,
+        "sep": " "
+      }
+    },
+    "0ee8fab0567da1ba": {
+      "id": "0ee8fab0567da1ba",
+      "value": ",",
+      "type": "word",
+      "position": 67,
+      "metadata": {
+        "char_start": 464,
+        "char_end": 465,
+        "sep": ""
+      }
+    },
+    "64519d08230847fa": {
+      "id": "64519d08230847fa",
+      "value": "medicine",
+      "type": "word",
+      "position": 68,
+      "metadata": {
+        "char_start": 466,
+        "char_end": 474,
+        "sep": " "
+      }
+    },
+    "73ff65e59bf41ab8": {
+      "id": "73ff65e59bf41ab8",
+      "value": ",",
+      "type": "word",
+      "position": 69,
+      "metadata": {
+        "char_start": 474,
+        "char_end": 475,
+        "sep": ""
+      }
+    },
+    "be0e887b5fbfa38f": {
+      "id": "be0e887b5fbfa38f",
+      "value": "and",
+      "type": "word",
+      "position": 70,
+      "metadata": {
+        "char_start": 476,
+        "char_end": 479,
+        "sep": " "
+      }
+    },
+    "f7c74fb6977f3b88": {
+      "id": "f7c74fb6977f3b88",
+      "value": "academia",
+      "type": "word",
+      "position": 71,
+      "metadata": {
+        "char_start": 480,
+        "char_end": 488,
+        "sep": " "
+      }
+    },
+    "391299cbdb7cb296": {
+      "id": "391299cbdb7cb296",
+      "value": "where",
+      "type": "word",
+      "position": 72,
+      "metadata": {
+        "char_start": 489,
+        "char_end": 494,
+        "sep": " "
+      }
+    },
+    "6e9a3bb9e4528322": {
+      "id": "6e9a3bb9e4528322",
+      "value": "verification",
+      "type": "word",
+      "position": 73,
+      "metadata": {
+        "char_start": 495,
+        "char_end": 507,
+        "sep": " "
+      }
+    },
+    "c52277a1a96bc56b": {
+      "id": "c52277a1a96bc56b",
+      "value": "is",
+      "type": "word",
+      "position": 74,
+      "metadata": {
+        "char_start": 508,
+        "char_end": 510,
+        "sep": " "
+      }
+    },
+    "d58bc38356d8988d": {
+      "id": "d58bc38356d8988d",
+      "value": "critical",
+      "type": "word",
+      "position": 75,
+      "metadata": {
+        "char_start": 511,
+        "char_end": 519,
+        "sep": " "
+      }
+    },
+    "efff3368824a058d": {
+      "id": "efff3368824a058d",
+      "value": ".",
+      "type": "word",
+      "position": 76,
+      "metadata": {
+        "char_start": 519,
+        "char_end": 520,
+        "sep": ""
+      }
+    },
+    "e63d1dd7d3244edd": {
+      "id": "e63d1dd7d3244edd",
+      "value": "Unlike",
+      "type": "word",
+      "position": 77,
+      "metadata": {
+        "char_start": 530,
+        "char_end": 536,
+        "sep": "\n    \n    "
+      }
+    },
+    "5736ec832ef6c443": {
+      "id": "5736ec832ef6c443",
+      "value": "traditional",
+      "type": "word",
+      "position": 78,
+      "metadata": {
+        "char_start": 537,
+        "char_end": 548,
+        "sep": " "
+      }
+    },
+    "7e6977a210d5f117": {
+      "id": "7e6977a210d5f117",
+      "value": "RAG",
+      "type": "word",
+      "position": 79,
+      "metadata": {
+        "char_start": 549,
+        "char_end": 552,
+        "sep": " "
+      }
+    },
+    "a46a7dacdda5bcf4": {
+      "id": "a46a7dacdda5bcf4",
+      "value": "systems",
+      "type": "word",
+      "position": 80,
+      "metadata": {
+        "char_start": 553,
+        "char_end": 560,
+        "sep": " "
+      }
+    },
+    "81f07ca59ffaff99": {
+      "id": "81f07ca59ffaff99",
+      "value": "that",
+      "type": "word",
+      "position": 81,
+      "metadata": {
+        "char_start": 561,
+        "char_end": 565,
+        "sep": " "
+      }
+    },
+    "27b4aeff30c38bc6": {
+      "id": "27b4aeff30c38bc6",
+      "value": "rely",
+      "type": "word",
+      "position": 82,
+      "metadata": {
+        "char_start": 566,
+        "char_end": 570,
+        "sep": " "
+      }
+    },
+    "d268c8c2b77c94be": {
+      "id": "d268c8c2b77c94be",
+      "value": "on",
+      "type": "word",
+      "position": 83,
+      "metadata": {
+        "char_start": 571,
+        "char_end": 573,
+        "sep": " "
+      }
+    },
+    "85607a29a5f85a13": {
+      "id": "85607a29a5f85a13",
+      "value": "vector",
+      "type": "word",
+      "position": 84,
+      "metadata": {
+        "char_start": 574,
+        "char_end": 580,
+        "sep": " "
+      }
+    },
+    "691c5a9129fdc4b4": {
+      "id": "691c5a9129fdc4b4",
+      "value": "similarity",
+      "type": "word",
+      "position": 85,
+      "metadata": {
+        "char_start": 581,
+        "char_end": 591,
+        "sep": " "
+      }
+    },
+    "93a30e0e5a33c535": {
+      "id": "93a30e0e5a33c535",
+      "value": ",",
+      "type": "word",
+      "position": 86,
+      "metadata": {
+        "char_start": 591,
+        "char_end": 592,
+        "sep": ""
+      }
+    },
+    "6d106fea369d62a4": {
+      "id": "6d106fea369d62a4",
+      "value": "StructureRAG",
+      "type": "word",
+      "position": 87,
+      "metadata": {
+        "char_start": 593,
+        "char_end": 605,
+        "sep": " "
+      }
+    },
+    "966c6cec8390103e": {
+      "id": "966c6cec8390103e",
+      "value": "uses",
+      "type": "word",
+      "position": 88,
+      "metadata": {
+        "char_start": 606,
+        "char_end": 610,
+        "sep": " "
+      }
+    },
+    "135222de10106d02": {
+      "id": "135222de10106d02",
+      "value": "structure",
+      "type": "word",
+      "position": 89,
+      "metadata": {
+        "char_start": 615,
+        "char_end": 624,
+        "sep": "\n    "
+      }
+    },
+    "907b70b7e406e371": {
+      "id": "907b70b7e406e371",
+      "value": "-",
+      "type": "word",
+      "position": 90,
+      "metadata": {
+        "char_start": 624,
+        "char_end": 625,
+        "sep": ""
+      }
+    },
+    "5da309eb4b520a0d": {
+      "id": "5da309eb4b520a0d",
+      "value": "based",
+      "type": "word",
+      "position": 91,
+      "metadata": {
+        "char_start": 625,
+        "char_end": 630,
+        "sep": ""
+      }
+    },
+    "0248880a71bff0f6": {
+      "id": "0248880a71bff0f6",
+      "value": "matching",
+      "type": "word",
+      "position": 92,
+      "metadata": {
+        "char_start": 631,
+        "char_end": 639,
+        "sep": " "
+      }
+    },
+    "6b4e426d5a9c4e5f": {
+      "id": "6b4e426d5a9c4e5f",
+      "value": ".",
+      "type": "word",
+      "position": 93,
+      "metadata": {
+        "char_start": 639,
+        "char_end": 640,
+        "sep": ""
+      }
+    },
+    "0d86e089f0f4206f": {
+      "id": "0d86e089f0f4206f",
+      "value": "This",
+      "type": "word",
+      "position": 94,
+      "metadata": {
+        "char_start": 641,
+        "char_end": 645,
+        "sep": " "
+      }
+    },
+    "c2c1a3288da95d0b": {
+      "id": "c2c1a3288da95d0b",
+      "value": "provides",
+      "type": "word",
+      "position": 95,
+      "metadata": {
+        "char_start": 646,
+        "char_end": 654,
+        "sep": " "
+      }
+    },
+    "34b84e08036fe232": {
+      "id": "34b84e08036fe232",
+      "value": "deterministic",
+      "type": "word",
+      "position": 96,
+      "metadata": {
+        "char_start": 655,
+        "char_end": 668,
+        "sep": " "
+      }
+    },
+    "84beceb697ea38fc": {
+      "id": "84beceb697ea38fc",
+      "value": "results",
+      "type": "word",
+      "position": 97,
+      "metadata": {
+        "char_start": 669,
+        "char_end": 676,
+        "sep": " "
+      }
+    },
+    "76244e0a7a412df4": {
+      "id": "76244e0a7a412df4",
+      "value": "-",
+      "type": "word",
+      "position": 98,
+      "metadata": {
+        "char_start": 677,
+        "char_end": 678,
+        "sep": " "
+      }
+    },
+    "d0f24af2f4b1a7e5": {
+      "id": "d0f24af2f4b1a7e5",
+      "value": "the",
+      "type": "word",
+      "position": 99,
+      "metadata": {
+        "char_start": 679,
+        "char_end": 682,
+        "sep": " "
+      }
+    },
+    "e5fa8e3450afcb51": {
+      "id": "e5fa8e3450afcb51",
+      "value": "same",
+      "type": "word",
+      "position": 100,
+      "metadata": {
+        "char_start": 683,
+        "char_end": 687,
+        "sep": " "
+      }
+    },
+    "cbf47446debd167a": {
+      "id": "cbf47446debd167a",
+      "value": "query",
+      "type": "word",
+      "position": 101,
+      "metadata": {
+        "char_start": 688,
+        "char_end": 693,
+        "sep": " "
+      }
+    },
+    "339e8368ed210396": {
+      "id": "339e8368ed210396",
+      "value": "always",
+      "type": "word",
+      "position": 102,
+      "metadata": {
+        "char_start": 698,
+        "char_end": 704,
+        "sep": "\n    "
+      }
+    },
+    "b767bceb699f397c": {
+      "id": "b767bceb699f397c",
+      "value": "produces",
+      "type": "word",
+      "position": 103,
+      "metadata": {
+        "char_start": 705,
+        "char_end": 713,
+        "sep": " "
+      }
+    },
+    "07eb9d8060031c0c": {
+      "id": "07eb9d8060031c0c",
+      "value": "the",
+      "type": "word",
+      "position": 104,
+      "metadata": {
+        "char_start": 714,
+        "char_end": 717,
+        "sep": " "
+      }
+    },
+    "695e76db311261d4": {
+      "id": "695e76db311261d4",
+      "value": "same",
+      "type": "word",
+      "position": 105,
+      "metadata": {
+        "char_start": 718,
+        "char_end": 722,
+        "sep": " "
+      }
+    },
+    "533dce1856072c2b": {
+      "id": "533dce1856072c2b",
+      "value": "answer",
+      "type": "word",
+      "position": 106,
+      "metadata": {
+        "char_start": 723,
+        "char_end": 729,
+        "sep": " "
+      }
+    },
+    "6a46db8b0b90e7f2": {
+      "id": "6a46db8b0b90e7f2",
+      "value": ".",
+      "type": "word",
+      "position": 107,
+      "metadata": {
+        "char_start": 729,
+        "char_end": 730,
+        "sep": ""
+      }
+    },
+    "d8b0d2023642b845": {
+      "id": "d8b0d2023642b845",
+      "value": "It",
+      "type": "word",
+      "position": 108,
+      "metadata": {
+        "char_start": 731,
+        "char_end": 733,
+        "sep": " "
+      }
+    },
+    "6eb4da07cc5480fb": {
+      "id": "6eb4da07cc5480fb",
+      "value": "also",
+      "type": "word",
+      "position": 109,
+      "metadata": {
+        "char_start": 734,
+        "char_end": 738,
+        "sep": " "
+      }
+    },
+    "702bdeba9006d450": {
+      "id": "702bdeba9006d450",
+      "value": "enables",
+      "type": "word",
+      "position": 110,
+      "metadata": {
+        "char_start": 739,
+        "char_end": 746,
+        "sep": " "
+      }
+    },
+    "83cade3b83cff23a": {
+      "id": "83cade3b83cff23a",
+      "value": "exact",
+      "type": "word",
+      "position": 111,
+      "metadata": {
+        "char_start": 747,
+        "char_end": 752,
+        "sep": " "
+      }
+    },
+    "96ad54cd50189b98": {
+      "id": "96ad54cd50189b98",
+      "value": "pattern",
+      "type": "word",
+      "position": 112,
+      "metadata": {
+        "char_start": 753,
+        "char_end": 760,
+        "sep": " "
+      }
+    },
+    "f1cc7cbdb44d690f": {
+      "id": "f1cc7cbdb44d690f",
+      "value": "matching",
+      "type": "word",
+      "position": 113,
+      "metadata": {
+        "char_start": 761,
+        "char_end": 769,
+        "sep": " "
+      }
+    },
+    "6b728c86dbfde91d": {
+      "id": "6b728c86dbfde91d",
+      "value": "and",
+      "type": "word",
+      "position": 114,
+      "metadata": {
+        "char_start": 770,
+        "char_end": 773,
+        "sep": " "
+      }
+    },
+    "041f9a67c73f5853": {
+      "id": "041f9a67c73f5853",
+      "value": "reduces",
+      "type": "word",
+      "position": 115,
+      "metadata": {
+        "char_start": 778,
+        "char_end": 785,
+        "sep": "\n    "
+      }
+    },
+    "5430a4e7cfab1704": {
+      "id": "5430a4e7cfab1704",
+      "value": "hallucination",
+      "type": "word",
+      "position": 116,
+      "metadata": {
+        "char_start": 786,
+        "char_end": 799,
+        "sep": " "
+      }
+    },
+    "f739d47843a55ebd": {
+      "id": "f739d47843a55ebd",
+      "value": "rates",
+      "type": "word",
+      "position": 117,
+      "metadata": {
+        "char_start": 800,
+        "char_end": 805,
+        "sep": " "
+      }
+    },
+    "6b47493d788e3177": {
+      "id": "6b47493d788e3177",
+      "value": "significantly",
+      "type": "word",
+      "position": 118,
+      "metadata": {
+        "char_start": 806,
+        "char_end": 819,
+        "sep": " "
+      }
+    },
+    "c114009443edf368": {
+      "id": "c114009443edf368",
+      "value": ".",
+      "type": "word",
+      "position": 119,
+      "metadata": {
+        "char_start": 819,
+        "char_end": 820,
+        "sep": ""
+      }
+    },
+    "567dc2d53968e687": {
+      "id": "567dc2d53968e687",
+      "value": "The",
+      "type": "word",
+      "position": 120,
+      "metadata": {
+        "char_start": 830,
+        "char_end": 833,
+        "sep": "\n    \n    "
+      }
+    },
+    "e56ca971e608beba": {
+      "id": "e56ca971e608beba",
+      "value": "system",
+      "type": "word",
+      "position": 121,
+      "metadata": {
+        "char_start": 834,
+        "char_end": 840,
+        "sep": " "
+      }
+    },
+    "6902914750db25c0": {
+      "id": "6902914750db25c0",
+      "value": "works",
+      "type": "word",
+      "position": 122,
+      "metadata": {
+        "char_start": 841,
+        "char_end": 846,
+        "sep": " "
+      }
+    },
+    "1bb800d660e25cf3": {
+      "id": "1bb800d660e25cf3",
+      "value": "by",
+      "type": "word",
+      "position": 123,
+      "metadata": {
+        "char_start": 847,
+        "char_end": 849,
+        "sep": " "
+      }
+    },
+    "bcd71e12a9e441e9": {
+      "id": "bcd71e12a9e441e9",
+      "value": "first",
+      "type": "word",
+      "position": 124,
+      "metadata": {
+        "char_start": 850,
+        "char_end": 855,
+        "sep": " "
+      }
+    },
+    "e172d18ae0f85821": {
+      "id": "e172d18ae0f85821",
+      "value": "tokenizing",
+      "type": "word",
+      "position": 125,
+      "metadata": {
+        "char_start": 856,
+        "char_end": 866,
+        "sep": " "
+      }
+    },
+    "38f3b87a02d16f49": {
+      "id": "38f3b87a02d16f49",
+      "value": "text",
+      "type": "word",
+      "position": 126,
+      "metadata": {
+        "char_start": 867,
+        "char_end": 871,
+        "sep": " "
+      }
+    },
+    "4de9e96547571f76": {
+      "id": "4de9e96547571f76",
+      "value": "into",
+      "type": "word",
+      "position": 127,
+      "metadata": {
+        "char_start": 872,
+        "char_end": 876,
+        "sep": " "
+      }
+    },
+    "90c972f6678f9b82": {
+      "id": "90c972f6678f9b82",
+      "value": "elementary",
+      "type": "word",
+      "position": 128,
+      "metadata": {
+        "char_start": 877,
+        "char_end": 887,
+        "sep": " "
+      }
+    },
+    "43797f04c7ebc5f8": {
+      "id": "43797f04c7ebc5f8",
+      "value": "features",
+      "type": "word",
+      "position": 129,
+      "metadata": {
+        "char_start": 888,
+        "char_end": 896,
+        "sep": " "
+      }
+    },
+    "116e6c4b28ab0530": {
+      "id": "116e6c4b28ab0530",
+      "value": ",",
+      "type": "word",
+      "position": 130,
+      "metadata": {
+        "char_start": 896,
+        "char_end": 897,
+        "sep": ""
+      }
+    },
+    "fa9aaf3adbdcc92a": {
+      "id": "fa9aaf3adbdcc92a",
+      "value": "then",
+      "type": "word",
+      "position": 131,
+      "metadata": {
+        "char_start": 898,
+        "char_end": 902,
+        "sep": " "
+      }
+    },
+    "6866dc2d3f4e123c": {
+      "id": "6866dc2d3f4e123c",
+      "value": "building",
+      "type": "word",
+      "position": 132,
+      "metadata": {
+        "char_start": 903,
+        "char_end": 911,
+        "sep": " "
+      }
+    },
+    "8766c4c120bccfee": {
+      "id": "8766c4c120bccfee",
+      "value": "composite",
+      "type": "word",
+      "position": 133,
+      "metadata": {
+        "char_start": 916,
+        "char_end": 925,
+        "sep": "\n    "
+      }
+    },
+    "6e4bc385aa3e18f6": {
+      "id": "6e4bc385aa3e18f6",
+      "value": "features",
+      "type": "word",
+      "position": 134,
+      "metadata": {
+        "char_start": 926,
+        "char_end": 934,
+        "sep": " "
+      }
+    },
+    "e2e383f60cf481f1": {
+      "id": "e2e383f60cf481f1",
+      "value": "hierarchically",
+      "type": "word",
+      "position": 135,
+      "metadata": {
+        "char_start": 935,
+        "char_end": 949,
+        "sep": " "
+      }
+    },
+    "c895cbb51ac8e2cb": {
+      "id": "c895cbb51ac8e2cb",
+      "value": ".",
+      "type": "word",
+      "position": 136,
+      "metadata": {
+        "char_start": 949,
+        "char_end": 950,
+        "sep": ""
+      }
+    },
+    "ab01967a511d10f0": {
+      "id": "ab01967a511d10f0",
+      "value": "This",
+      "type": "word",
+      "position": 137,
+      "metadata": {
+        "char_start": 951,
+        "char_end": 955,
+        "sep": " "
+      }
+    },
+    "f867f15bc67f287c": {
+      "id": "f867f15bc67f287c",
+      "value": "creates",
+      "type": "word",
+      "position": 138,
+      "metadata": {
+        "char_start": 956,
+        "char_end": 963,
+        "sep": " "
+      }
+    },
+    "446a35c50477a99d": {
+      "id": "446a35c50477a99d",
+      "value": "a",
+      "type": "word",
+      "position": 139,
+      "metadata": {
+        "char_start": 964,
+        "char_end": 965,
+        "sep": " "
+      }
+    },
+    "07ac2787c5fb1df3": {
+      "id": "07ac2787c5fb1df3",
+      "value": "multi",
+      "type": "word",
+      "position": 140,
+      "metadata": {
+        "char_start": 966,
+        "char_end": 971,
+        "sep": " "
+      }
+    },
+    "19f1e7a7da761dea": {
+      "id": "19f1e7a7da761dea",
+      "value": "-",
+      "type": "word",
+      "position": 141,
+      "metadata": {
+        "char_start": 971,
+        "char_end": 972,
+        "sep": ""
+      }
+    },
+    "eb86db6643bd7b69": {
+      "id": "eb86db6643bd7b69",
+      "value": "level",
+      "type": "word",
+      "position": 142,
+      "metadata": {
+        "char_start": 972,
+        "char_end": 977,
+        "sep": ""
+      }
+    },
+    "a06ab9e18a124c16": {
+      "id": "a06ab9e18a124c16",
+      "value": "representation",
+      "type": "word",
+      "position": 143,
+      "metadata": {
+        "char_start": 978,
+        "char_end": 992,
+        "sep": " "
+      }
+    },
+    "a7ba042c81f40373": {
+      "id": "a7ba042c81f40373",
+      "value": "that",
+      "type": "word",
+      "position": 144,
+      "metadata": {
+        "char_start": 993,
+        "char_end": 997,
+        "sep": " "
+      }
+    },
+    "5029b93434fc4e3a": {
+      "id": "5029b93434fc4e3a",
+      "value": "preserves",
+      "type": "word",
+      "position": 145,
+      "metadata": {
+        "char_start": 1002,
+        "char_end": 1011,
+        "sep": "\n    "
+      }
+    },
+    "07c441725b92aea9": {
+      "id": "07c441725b92aea9",
+      "value": "both",
+      "type": "word",
+      "position": 146,
+      "metadata": {
+        "char_start": 1012,
+        "char_end": 1016,
+        "sep": " "
+      }
+    },
+    "87b7e9f0cc81f319": {
+      "id": "87b7e9f0cc81f319",
+      "value": "content",
+      "type": "word",
+      "position": 147,
+      "metadata": {
+        "char_start": 1017,
+        "char_end": 1024,
+        "sep": " "
+      }
+    },
+    "3207c48931db3c06": {
+      "id": "3207c48931db3c06",
+      "value": "and",
+      "type": "word",
+      "position": 148,
+      "metadata": {
+        "char_start": 1025,
+        "char_end": 1028,
+        "sep": " "
+      }
+    },
+    "977b9442554a475e": {
+      "id": "977b9442554a475e",
+      "value": "structure",
+      "type": "word",
+      "position": 149,
+      "metadata": {
+        "char_start": 1029,
+        "char_end": 1038,
+        "sep": " "
+      }
+    },
+    "d5158b6e5fb0a50f": {
+      "id": "d5158b6e5fb0a50f",
+      "value": ".",
+      "type": "word",
+      "position": 150,
+      "metadata": {
+        "char_start": 1038,
+        "char_end": 1039,
+        "sep": ""
+      }
+    },
+    "8899761feeac5f0b": {
+      "id": "8899761feeac5f0b",
+      "value": "The",
+      "type": "word",
+      "position": 151,
+      "metadata": {
+        "char_start": 1040,
+        "char_end": 1043,
+        "sep": " "
+      }
+    },
+    "8db401943cad8715": {
+      "id": "8db401943cad8715",
+      "value": "structure",
+      "type": "word",
+      "position": 152,
+      "metadata": {
+        "char_start": 1044,
+        "char_end": 1053,
+        "sep": " "
+      }
+    },
+    "a929656ad814c33a": {
+      "id": "a929656ad814c33a",
+      "value": "learning",
+      "type": "word",
+      "position": 153,
+      "metadata": {
+        "char_start": 1054,
+        "char_end": 1062,
+        "sep": " "
+      }
+    },
+    "19c2ede0a0c93792": {
+      "id": "19c2ede0a0c93792",
+      "value": "component",
+      "type": "word",
+      "position": 154,
+      "metadata": {
+        "char_start": 1063,
+        "char_end": 1072,
+        "sep": " "
+      }
+    },
+    "0231a21f1a4dc115": {
+      "id": "0231a21f1a4dc115",
+      "value": "identifies",
+      "type": "word",
+      "position": 155,
+      "metadata": {
+        "char_start": 1073,
+        "char_end": 1083,
+        "sep": " "
+      }
+    },
+    "64ad031813c92c36": {
+      "id": "64ad031813c92c36",
+      "value": "recurring",
+      "type": "word",
+      "position": 156,
+      "metadata": {
+        "char_start": 1088,
+        "char_end": 1097,
+        "sep": "\n    "
+      }
+    },
+    "7d737df7678f012e": {
+      "id": "7d737df7678f012e",
+      "value": "patterns",
+      "type": "word",
+      "position": 157,
+      "metadata": {
+        "char_start": 1098,
+        "char_end": 1106,
+        "sep": " "
+      }
+    },
+    "65e3cbd02ee20cd2": {
+      "id": "65e3cbd02ee20cd2",
+      "value": "and",
+      "type": "word",
+      "position": 158,
+      "metadata": {
+        "char_start": 1107,
+        "char_end": 1110,
+        "sep": " "
+      }
+    },
+    "8949a8b544b08181": {
+      "id": "8949a8b544b08181",
+      "value": "creates",
+      "type": "word",
+      "position": 159,
+      "metadata": {
+        "char_start": 1111,
+        "char_end": 1118,
+        "sep": " "
+      }
+    },
+    "b7b000322ac6ef1d": {
+      "id": "b7b000322ac6ef1d",
+      "value": "reusable",
+      "type": "word",
+      "position": 160,
+      "metadata": {
+        "char_start": 1119,
+        "char_end": 1127,
+        "sep": " "
+      }
+    },
+    "c8a2adf888149d1e": {
+      "id": "c8a2adf888149d1e",
+      "value": "templates",
+      "type": "word",
+      "position": 161,
+      "metadata": {
+        "char_start": 1128,
+        "char_end": 1137,
+        "sep": " "
+      }
+    },
+    "901e52f25040e2f8": {
+      "id": "901e52f25040e2f8",
+      "value": ".",
+      "type": "word",
+      "position": 162,
+      "metadata": {
+        "char_start": 1137,
+        "char_end": 1138,
+        "sep": ""
+      }
+    }
+  },
+  "composite_features": {
+    "doc_1_s0": {
+      "id": "doc_1_s0",
+      "type": "sentence",
+      "children": [
+        {
+          "id": "e2ea440a9c18e53c",
+          "value": "StructureRAG",
+          "type": "word",
+          "position": 0,
+          "metadata": {
+            "char_start": 5,
+            "char_end": 17,
+            "sep": "\n    "
+          }
+        },
+        {
+          "id": "df42eddc8a36fb92",
+          "value": "is",
+          "type": "word",
+          "position": 1,
+          "metadata": {
+            "char_start": 18,
+            "char_end": 20,
+            "sep": " "
+          }
+        },
+        {
+          "id": "a67409e363909618",
+          "value": "a",
+          "type": "word",
+          "position": 2,
+          "metadata": {
+            "char_start": 21,
+            "char_end": 22,
+            "sep": " "
+          }
+        },
+        {
+          "id": "0ccbb182d7d184dd",
+          "value": "novel",
+          "type": "word",
+          "position": 3,
+          "metadata": {
+            "char_start": 23,
+            "char_end": 28,
+            "sep": " "
+          }
+        },
+        {
+          "id": "fa099072e747f95f",
+          "value": "approach",
+          "type": "word",
+          "position": 4,
+          "metadata": {
+            "char_start": 29,
+            "char_end": 37,
+            "sep": " "
+          }
+        },
+        {
+          "id": "3e3f24c6f3f4fb95",
+          "value": "to",
+          "type": "word",
+          "position": 5,
+          "metadata": {
+            "char_start": 38,
+            "char_end": 40,
+            "sep": " "
+          }
+        },
+        {
+          "id": "24e563d33e94b653",
+          "value": "retrieval",
+          "type": "word",
+          "position": 6,
+          "metadata": {
+            "char_start": 41,
+            "char_end": 50,
+            "sep": " "
+          }
+        },
+        {
+          "id": "95b8a9f25045ce8a",
+          "value": "-",
+          "type": "word",
+          "position": 7,
+          "metadata": {
+            "char_start": 50,
+            "char_end": 51,
+            "sep": ""
+          }
+        },
+        {
+          "id": "d3c42f8dacdeefea",
+          "value": "augmented",
+          "type": "word",
+          "position": 8,
+          "metadata": {
+            "char_start": 51,
+            "char_end": 60,
+            "sep": ""
+          }
+        },
+        {
+          "id": "a02ac30199f45bf2",
+          "value": "generation",
+          "type": "word",
+          "position": 9,
+          "metadata": {
+            "char_start": 61,
+            "char_end": 71,
+            "sep": " "
+          }
+        },
+        {
+          "id": "cb55cb48db783dd0",
+          "value": "that",
+          "type": "word",
+          "position": 10,
+          "metadata": {
+            "char_start": 72,
+            "char_end": 76,
+            "sep": " "
+          }
+        },
+        {
+          "id": "63eff69aec161efe",
+          "value": "uses",
+          "type": "word",
+          "position": 11,
+          "metadata": {
+            "char_start": 77,
+            "char_end": 81,
+            "sep": " "
+          }
+        },
+        {
+          "id": "90d1f2547b157535",
+          "value": "deterministic",
+          "type": "word",
+          "position": 12,
+          "metadata": {
+            "char_start": 86,
+            "char_end": 99,
+            "sep": "\n    "
+          }
+        },
+        {
+          "id": "ca049b094f6934bd",
+          "value": "structural",
+          "type": "word",
+          "position": 13,
+          "metadata": {
+            "char_start": 100,
+            "char_end": 110,
+            "sep": " "
+          }
+        },
+        {
+          "id": "dcdcb6f5dc31f887",
+          "value": "forms",
+          "type": "word",
+          "position": 14,
+          "metadata": {
+            "char_start": 111,
+            "char_end": 116,
+            "sep": " "
+          }
+        },
+        {
+          "id": "bb4b2742d161b3e6",
+          "value": "instead",
+          "type": "word",
+          "position": 15,
+          "metadata": {
+            "char_start": 117,
+            "char_end": 124,
+            "sep": " "
+          }
+        },
+        {
+          "id": "f2b3dec724929b4b",
+          "value": "of",
+          "type": "word",
+          "position": 16,
+          "metadata": {
+            "char_start": 125,
+            "char_end": 127,
+            "sep": " "
+          }
+        },
+        {
+          "id": "d5d9b936f5eaa2bf",
+          "value": "embeddings",
+          "type": "word",
+          "position": 17,
+          "metadata": {
+            "char_start": 128,
+            "char_end": 138,
+            "sep": " "
+          }
+        },
+        {
+          "id": "bea7cfdb9f3e4a96",
+          "value": ".",
+          "type": "word",
+          "position": 18,
+          "metadata": {
+            "char_start": 138,
+            "char_end": 139,
+            "sep": ""
+          }
+        }
+      ],
+      "child_ids": [
+        "e2ea440a9c18e53c",
+        "df42eddc8a36fb92",
+        "a67409e363909618",
+        "0ccbb182d7d184dd",
+        "fa099072e747f95f",
+        "3e3f24c6f3f4fb95",
+        "24e563d33e94b653",
+        "95b8a9f25045ce8a",
+        "d3c42f8dacdeefea",
+        "a02ac30199f45bf2",
+        "cb55cb48db783dd0",
+        "63eff69aec161efe",
+        "90d1f2547b157535",
+        "ca049b094f6934bd",
+        "dcdcb6f5dc31f887",
+        "bb4b2742d161b3e6",
+        "f2b3dec724929b4b",
+        "d5d9b936f5eaa2bf",
+        "bea7cfdb9f3e4a96"
+      ],
+      "context": "Sentence doc_1_s0",
+      "signature": "cc323b082e430f86",
+      "metadata": {
+        "char_start": 0,
+        "char_end": 139
+      }
+    },
+    "doc_1_s1": {
+      "id": "doc_1_s1",
+      "type": "sentence",
+      "children": [
+        {
+          "id": "c93dd49f1ec730c4",
+          "value": "The",
+          "type": "word",
+          "position": 19,
+          "metadata": {
+            "char_start": 140,
+            "char_end": 143,
+            "sep": " "
+          }
+        },
+        {
+          "id": "cf51a12a7c39475c",
+          "value": "Holistic",
+          "type": "word",
+          "position": 20,
+          "metadata": {
+            "char_start": 144,
+            "char_end": 152,
+            "sep": " "
+          }
+        },
+        {
+          "id": "64663dcc6e273a5d",
+          "value": "Structural",
+          "type": "word",
+          "position": 21,
+          "metadata": {
+            "char_start": 153,
+            "char_end": 163,
+            "sep": " "
+          }
+        },
+        {
+          "id": "e0379eb9b3d9a6f3",
+          "value": "Form",
+          "type": "word",
+          "position": 22,
+          "metadata": {
+            "char_start": 164,
+            "char_end": 168,
+            "sep": " "
+          }
+        },
+        {
+          "id": "49b185e7205d8738",
+          "value": "(",
+          "type": "word",
+          "position": 23,
+          "metadata": {
+            "char_start": 173,
+            "char_end": 174,
+            "sep": "\n    "
+          }
+        },
+        {
+          "id": "e351931ea6557471",
+          "value": "HSF",
+          "type": "word",
+          "position": 24,
+          "metadata": {
+            "char_start": 174,
+            "char_end": 177,
+            "sep": ""
+          }
+        },
+        {
+          "id": "9dceb5eee777e8c6",
+          "value": ")",
+          "type": "word",
+          "position": 25,
+          "metadata": {
+            "char_start": 177,
+            "char_end": 178,
+            "sep": ""
+          }
+        },
+        {
+          "id": "69a1eeaa8d7ad897",
+          "value": "representation",
+          "type": "word",
+          "position": 26,
+          "metadata": {
+            "char_start": 179,
+            "char_end": 193,
+            "sep": " "
+          }
+        },
+        {
+          "id": "815ccd8f02d0ecd1",
+          "value": "enables",
+          "type": "word",
+          "position": 27,
+          "metadata": {
+            "char_start": 194,
+            "char_end": 201,
+            "sep": " "
+          }
+        },
+        {
+          "id": "2ed8de3c2a079e27",
+          "value": "lossless",
+          "type": "word",
+          "position": 28,
+          "metadata": {
+            "char_start": 202,
+            "char_end": 210,
+            "sep": " "
+          }
+        },
+        {
+          "id": "5cf2aac2969ba84c",
+          "value": "transformation",
+          "type": "word",
+          "position": 29,
+          "metadata": {
+            "char_start": 211,
+            "char_end": 225,
+            "sep": " "
+          }
+        },
+        {
+          "id": "6236f5772d7c4b07",
+          "value": "of",
+          "type": "word",
+          "position": 30,
+          "metadata": {
+            "char_start": 226,
+            "char_end": 228,
+            "sep": " "
+          }
+        },
+        {
+          "id": "73d5881b2f85b3e1",
+          "value": "text",
+          "type": "word",
+          "position": 31,
+          "metadata": {
+            "char_start": 229,
+            "char_end": 233,
+            "sep": " "
+          }
+        },
+        {
+          "id": "ec260cc4e0605146",
+          "value": "into",
+          "type": "word",
+          "position": 32,
+          "metadata": {
+            "char_start": 234,
+            "char_end": 238,
+            "sep": " "
+          }
+        },
+        {
+          "id": "a39ef32dc8cd9587",
+          "value": "hierarchical",
+          "type": "word",
+          "position": 33,
+          "metadata": {
+            "char_start": 239,
+            "char_end": 251,
+            "sep": " "
+          }
+        },
+        {
+          "id": "ec4e67e0e2358af8",
+          "value": "structures",
+          "type": "word",
+          "position": 34,
+          "metadata": {
+            "char_start": 252,
+            "char_end": 262,
+            "sep": " "
+          }
+        },
+        {
+          "id": "b35a8dd000425c7b",
+          "value": ".",
+          "type": "word",
+          "position": 35,
+          "metadata": {
+            "char_start": 262,
+            "char_end": 263,
+            "sep": ""
+          }
+        }
+      ],
+      "child_ids": [
+        "c93dd49f1ec730c4",
+        "cf51a12a7c39475c",
+        "64663dcc6e273a5d",
+        "e0379eb9b3d9a6f3",
+        "49b185e7205d8738",
+        "e351931ea6557471",
+        "9dceb5eee777e8c6",
+        "69a1eeaa8d7ad897",
+        "815ccd8f02d0ecd1",
+        "2ed8de3c2a079e27",
+        "5cf2aac2969ba84c",
+        "6236f5772d7c4b07",
+        "73d5881b2f85b3e1",
+        "ec260cc4e0605146",
+        "a39ef32dc8cd9587",
+        "ec4e67e0e2358af8",
+        "b35a8dd000425c7b"
+      ],
+      "context": "Sentence doc_1_s1",
+      "signature": "93ebe07a8931a09c",
+      "metadata": {
+        "char_start": 139,
+        "char_end": 263
+      }
+    },
+    "doc_1_s2": {
+      "id": "doc_1_s2",
+      "type": "sentence",
+      "children": [
+        {
+          "id": "832d62fbd7521df6",
+          "value": "The",
+          "type": "word",
+          "position": 36,
+          "metadata": {
+            "char_start": 273,
+            "char_end": 276,
+            "sep": "\n    \n    "
+          }
+        },
+        {
+          "id": "933be51b68dd1bb0",
+          "value": "key",
+          "type": "word",
+          "position": 37,
+          "metadata": {
+            "char_start": 277,
+            "char_end": 280,
+            "sep": " "
+          }
+        },
+        {
+          "id": "aa6474554768950f",
+          "value": "advantage",
+          "type": "word",
+          "position": 38,
+          "metadata": {
+            "char_start": 281,
+            "char_end": 290,
+            "sep": " "
+          }
+        },
+        {
+          "id": "a36ada40531ad261",
+          "value": "of",
+          "type": "word",
+          "position": 39,
+          "metadata": {
+            "char_start": 291,
+            "char_end": 293,
+            "sep": " "
+          }
+        },
+        {
+          "id": "2255a2883818d4a1",
+          "value": "StructureRAG",
+          "type": "word",
+          "position": 40,
+          "metadata": {
+            "char_start": 294,
+            "char_end": 306,
+            "sep": " "
+          }
+        },
+        {
+          "id": "0456b776fa117209",
+          "value": "is",
+          "type": "word",
+          "position": 41,
+          "metadata": {
+            "char_start": 307,
+            "char_end": 309,
+            "sep": " "
+          }
+        },
+        {
+          "id": "c5e78506a188ea98",
+          "value": "full",
+          "type": "word",
+          "position": 42,
+          "metadata": {
+            "char_start": 310,
+            "char_end": 314,
+            "sep": " "
+          }
+        },
+        {
+          "id": "0bdd069a770451d5",
+          "value": "traceability",
+          "type": "word",
+          "position": 43,
+          "metadata": {
+            "char_start": 315,
+            "char_end": 327,
+            "sep": " "
+          }
+        },
+        {
+          "id": "1443ac86d6310f4f",
+          "value": ".",
+          "type": "word",
+          "position": 44,
+          "metadata": {
+            "char_start": 327,
+            "char_end": 328,
+            "sep": ""
+          }
+        }
+      ],
+      "child_ids": [
+        "832d62fbd7521df6",
+        "933be51b68dd1bb0",
+        "aa6474554768950f",
+        "a36ada40531ad261",
+        "2255a2883818d4a1",
+        "0456b776fa117209",
+        "c5e78506a188ea98",
+        "0bdd069a770451d5",
+        "1443ac86d6310f4f"
+      ],
+      "context": "Sentence doc_1_s2",
+      "signature": "f5962c758359dad2",
+      "metadata": {
+        "char_start": 263,
+        "char_end": 328
+      }
+    },
+    "doc_1_s3": {
+      "id": "doc_1_s3",
+      "type": "sentence",
+      "children": [
+        {
+          "id": "a799868bfa02adbc",
+          "value": "Every",
+          "type": "word",
+          "position": 45,
+          "metadata": {
+            "char_start": 329,
+            "char_end": 334,
+            "sep": " "
+          }
+        },
+        {
+          "id": "8bd1d4bf9a18ed3a",
+          "value": "answer",
+          "type": "word",
+          "position": 46,
+          "metadata": {
+            "char_start": 335,
+            "char_end": 341,
+            "sep": " "
+          }
+        },
+        {
+          "id": "16c20f3a34619042",
+          "value": "can",
+          "type": "word",
+          "position": 47,
+          "metadata": {
+            "char_start": 342,
+            "char_end": 345,
+            "sep": " "
+          }
+        },
+        {
+          "id": "6f8956a66e5de12f",
+          "value": "be",
+          "type": "word",
+          "position": 48,
+          "metadata": {
+            "char_start": 346,
+            "char_end": 348,
+            "sep": " "
+          }
+        },
+        {
+          "id": "f65556dff1400a78",
+          "value": "traced",
+          "type": "word",
+          "position": 49,
+          "metadata": {
+            "char_start": 349,
+            "char_end": 355,
+            "sep": " "
+          }
+        },
+        {
+          "id": "7282474e57dfdb75",
+          "value": "back",
+          "type": "word",
+          "position": 50,
+          "metadata": {
+            "char_start": 360,
+            "char_end": 364,
+            "sep": "\n    "
+          }
+        },
+        {
+          "id": "8aa245578c286fc3",
+          "value": "to",
+          "type": "word",
+          "position": 51,
+          "metadata": {
+            "char_start": 365,
+            "char_end": 367,
+            "sep": " "
+          }
+        },
+        {
+          "id": "1c992476b6318cf3",
+          "value": "its",
+          "type": "word",
+          "position": 52,
+          "metadata": {
+            "char_start": 368,
+            "char_end": 371,
+            "sep": " "
+          }
+        },
+        {
+          "id": "0668111dfba1ec62",
+          "value": "source",
+          "type": "word",
+          "position": 53,
+          "metadata": {
+            "char_start": 372,
+            "char_end": 378,
+            "sep": " "
+          }
+        },
+        {
+          "id": "53fe2eac4ce96e7c",
+          "value": "document",
+          "type": "word",
+          "position": 54,
+          "metadata": {
+            "char_start": 379,
+            "char_end": 387,
+            "sep": " "
+          }
+        },
+        {
+          "id": "38ed49f7d0aa6f12",
+          "value": "with",
+          "type": "word",
+          "position": 55,
+          "metadata": {
+            "char_start": 388,
+            "char_end": 392,
+            "sep": " "
+          }
+        },
+        {
+          "id": "bce3df54f83ee2ab",
+          "value": "exact",
+          "type": "word",
+          "position": 56,
+          "metadata": {
+            "char_start": 393,
+            "char_end": 398,
+            "sep": " "
+          }
+        },
+        {
+          "id": "8b99493d4883e93a",
+          "value": "citations",
+          "type": "word",
+          "position": 57,
+          "metadata": {
+            "char_start": 399,
+            "char_end": 408,
+            "sep": " "
+          }
+        },
+        {
+          "id": "efa14b07400e4176",
+          "value": ".",
+          "type": "word",
+          "position": 58,
+          "metadata": {
+            "char_start": 408,
+            "char_end": 409,
+            "sep": ""
+          }
+        }
+      ],
+      "child_ids": [
+        "a799868bfa02adbc",
+        "8bd1d4bf9a18ed3a",
+        "16c20f3a34619042",
+        "6f8956a66e5de12f",
+        "f65556dff1400a78",
+        "7282474e57dfdb75",
+        "8aa245578c286fc3",
+        "1c992476b6318cf3",
+        "0668111dfba1ec62",
+        "53fe2eac4ce96e7c",
+        "38ed49f7d0aa6f12",
+        "bce3df54f83ee2ab",
+        "8b99493d4883e93a",
+        "efa14b07400e4176"
+      ],
+      "context": "Sentence doc_1_s3",
+      "signature": "a09f95bfcbd5ed4f",
+      "metadata": {
+        "char_start": 328,
+        "char_end": 409
+      }
+    },
+    "doc_1_s4": {
+      "id": "doc_1_s4",
+      "type": "sentence",
+      "children": [
+        {
+          "id": "019e2f06e24142f8",
+          "value": "This",
+          "type": "word",
+          "position": 59,
+          "metadata": {
+            "char_start": 410,
+            "char_end": 414,
+            "sep": " "
+          }
+        },
+        {
+          "id": "7023925b9a61bcdc",
+          "value": "is",
+          "type": "word",
+          "position": 60,
+          "metadata": {
+            "char_start": 415,
+            "char_end": 417,
+            "sep": " "
+          }
+        },
+        {
+          "id": "39710c729c6ba71c",
+          "value": "particularly",
+          "type": "word",
+          "position": 61,
+          "metadata": {
+            "char_start": 418,
+            "char_end": 430,
+            "sep": " "
+          }
+        },
+        {
+          "id": "e6ed940e1da6274e",
+          "value": "important",
+          "type": "word",
+          "position": 62,
+          "metadata": {
+            "char_start": 431,
+            "char_end": 440,
+            "sep": " "
+          }
+        },
+        {
+          "id": "89a48a6d2cc75108",
+          "value": "in",
+          "type": "word",
+          "position": 63,
+          "metadata": {
+            "char_start": 441,
+            "char_end": 443,
+            "sep": " "
+          }
+        },
+        {
+          "id": "0d38df082d1dbc8c",
+          "value": "domains",
+          "type": "word",
+          "position": 64,
+          "metadata": {
+            "char_start": 448,
+            "char_end": 455,
+            "sep": "\n    "
+          }
+        },
+        {
+          "id": "c6c3aeb363b61011",
+          "value": "like",
+          "type": "word",
+          "position": 65,
+          "metadata": {
+            "char_start": 456,
+            "char_end": 460,
+            "sep": " "
+          }
+        },
+        {
+          "id": "37ecf72699329c3c",
+          "value": "law",
+          "type": "word",
+          "position": 66,
+          "metadata": {
+            "char_start": 461,
+            "char_end": 464,
+            "sep": " "
+          }
+        },
+        {
+          "id": "0ee8fab0567da1ba",
+          "value": ",",
+          "type": "word",
+          "position": 67,
+          "metadata": {
+            "char_start": 464,
+            "char_end": 465,
+            "sep": ""
+          }
+        },
+        {
+          "id": "64519d08230847fa",
+          "value": "medicine",
+          "type": "word",
+          "position": 68,
+          "metadata": {
+            "char_start": 466,
+            "char_end": 474,
+            "sep": " "
+          }
+        },
+        {
+          "id": "73ff65e59bf41ab8",
+          "value": ",",
+          "type": "word",
+          "position": 69,
+          "metadata": {
+            "char_start": 474,
+            "char_end": 475,
+            "sep": ""
+          }
+        },
+        {
+          "id": "be0e887b5fbfa38f",
+          "value": "and",
+          "type": "word",
+          "position": 70,
+          "metadata": {
+            "char_start": 476,
+            "char_end": 479,
+            "sep": " "
+          }
+        },
+        {
+          "id": "f7c74fb6977f3b88",
+          "value": "academia",
+          "type": "word",
+          "position": 71,
+          "metadata": {
+            "char_start": 480,
+            "char_end": 488,
+            "sep": " "
+          }
+        },
+        {
+          "id": "391299cbdb7cb296",
+          "value": "where",
+          "type": "word",
+          "position": 72,
+          "metadata": {
+            "char_start": 489,
+            "char_end": 494,
+            "sep": " "
+          }
+        },
+        {
+          "id": "6e9a3bb9e4528322",
+          "value": "verification",
+          "type": "word",
+          "position": 73,
+          "metadata": {
+            "char_start": 495,
+            "char_end": 507,
+            "sep": " "
+          }
+        },
+        {
+          "id": "c52277a1a96bc56b",
+          "value": "is",
+          "type": "word",
+          "position": 74,
+          "metadata": {
+            "char_start": 508,
+            "char_end": 510,
+            "sep": " "
+          }
+        },
+        {
+          "id": "d58bc38356d8988d",
+          "value": "critical",
+          "type": "word",
+          "position": 75,
+          "metadata": {
+            "char_start": 511,
+            "char_end": 519,
+            "sep": " "
+          }
+        },
+        {
+          "id": "efff3368824a058d",
+          "value": ".",
+          "type": "word",
+          "position": 76,
+          "metadata": {
+            "char_start": 519,
+            "char_end": 520,
+            "sep": ""
+          }
+        }
+      ],
+      "child_ids": [
+        "019e2f06e24142f8",
+        "7023925b9a61bcdc",
+        "39710c729c6ba71c",
+        "e6ed940e1da6274e",
+        "89a48a6d2cc75108",
+        "0d38df082d1dbc8c",
+        "c6c3aeb363b61011",
+        "37ecf72699329c3c",
+        "0ee8fab0567da1ba",
+        "64519d08230847fa",
+        "73ff65e59bf41ab8",
+        "be0e887b5fbfa38f",
+        "f7c74fb6977f3b88",
+        "391299cbdb7cb296",
+        "6e9a3bb9e4528322",
+        "c52277a1a96bc56b",
+        "d58bc38356d8988d",
+        "efff3368824a058d"
+      ],
+      "context": "Sentence doc_1_s4",
+      "signature": "bdf28ce2f8fc1db2",
+      "metadata": {
+        "char_start": 409,
+        "char_end": 520
+      }
+    },
+    "doc_1_s5": {
+      "id": "doc_1_s5",
+      "type": "sentence",
+      "children": [
+        {
+          "id": "e63d1dd7d3244edd",
+          "value": "Unlike",
+          "type": "word",
+          "position": 77,
+          "metadata": {
+            "char_start": 530,
+            "char_end": 536,
+            "sep": "\n    \n    "
+          }
+        },
+        {
+          "id": "5736ec832ef6c443",
+          "value": "traditional",
+          "type": "word",
+          "position": 78,
+          "metadata": {
+            "char_start": 537,
+            "char_end": 548,
+            "sep": " "
+          }
+        },
+        {
+          "id": "7e6977a210d5f117",
+          "value": "RAG",
+          "type": "word",
+          "position": 79,
+          "metadata": {
+            "char_start": 549,
+            "char_end": 552,
+            "sep": " "
+          }
+        },
+        {
+          "id": "a46a7dacdda5bcf4",
+          "value": "systems",
+          "type": "word",
+          "position": 80,
+          "metadata": {
+            "char_start": 553,
+            "char_end": 560,
+            "sep": " "
+          }
+        },
+        {
+          "id": "81f07ca59ffaff99",
+          "value": "that",
+          "type": "word",
+          "position": 81,
+          "metadata": {
+            "char_start": 561,
+            "char_end": 565,
+            "sep": " "
+          }
+        },
+        {
+          "id": "27b4aeff30c38bc6",
+          "value": "rely",
+          "type": "word",
+          "position": 82,
+          "metadata": {
+            "char_start": 566,
+            "char_end": 570,
+            "sep": " "
+          }
+        },
+        {
+          "id": "d268c8c2b77c94be",
+          "value": "on",
+          "type": "word",
+          "position": 83,
+          "metadata": {
+            "char_start": 571,
+            "char_end": 573,
+            "sep": " "
+          }
+        },
+        {
+          "id": "85607a29a5f85a13",
+          "value": "vector",
+          "type": "word",
+          "position": 84,
+          "metadata": {
+            "char_start": 574,
+            "char_end": 580,
+            "sep": " "
+          }
+        },
+        {
+          "id": "691c5a9129fdc4b4",
+          "value": "similarity",
+          "type": "word",
+          "position": 85,
+          "metadata": {
+            "char_start": 581,
+            "char_end": 591,
+            "sep": " "
+          }
+        },
+        {
+          "id": "93a30e0e5a33c535",
+          "value": ",",
+          "type": "word",
+          "position": 86,
+          "metadata": {
+            "char_start": 591,
+            "char_end": 592,
+            "sep": ""
+          }
+        },
+        {
+          "id": "6d106fea369d62a4",
+          "value": "StructureRAG",
+          "type": "word",
+          "position": 87,
+          "metadata": {
+            "char_start": 593,
+            "char_end": 605,
+            "sep": " "
+          }
+        },
+        {
+          "id": "966c6cec8390103e",
+          "value": "uses",
+          "type": "word",
+          "position": 88,
+          "metadata": {
+            "char_start": 606,
+            "char_end": 610,
+            "sep": " "
+          }
+        },
+        {
+          "id": "135222de10106d02",
+          "value": "structure",
+          "type": "word",
+          "position": 89,
+          "metadata": {
+            "char_start": 615,
+            "char_end": 624,
+            "sep": "\n    "
+          }
+        },
+        {
+          "id": "907b70b7e406e371",
+          "value": "-",
+          "type": "word",
+          "position": 90,
+          "metadata": {
+            "char_start": 624,
+            "char_end": 625,
+            "sep": ""
+          }
+        },
+        {
+          "id": "5da309eb4b520a0d",
+          "value": "based",
+          "type": "word",
+          "position": 91,
+          "metadata": {
+            "char_start": 625,
+            "char_end": 630,
+            "sep": ""
+          }
+        },
+        {
+          "id": "0248880a71bff0f6",
+          "value": "matching",
+          "type": "word",
+          "position": 92,
+          "metadata": {
+            "char_start": 631,
+            "char_end": 639,
+            "sep": " "
+          }
+        },
+        {
+          "id": "6b4e426d5a9c4e5f",
+          "value": ".",
+          "type": "word",
+          "position": 93,
+          "metadata": {
+            "char_start": 639,
+            "char_end": 640,
+            "sep": ""
+          }
+        }
+      ],
+      "child_ids": [
+        "e63d1dd7d3244edd",
+        "5736ec832ef6c443",
+        "7e6977a210d5f117",
+        "a46a7dacdda5bcf4",
+        "81f07ca59ffaff99",
+        "27b4aeff30c38bc6",
+        "d268c8c2b77c94be",
+        "85607a29a5f85a13",
+        "691c5a9129fdc4b4",
+        "93a30e0e5a33c535",
+        "6d106fea369d62a4",
+        "966c6cec8390103e",
+        "135222de10106d02",
+        "907b70b7e406e371",
+        "5da309eb4b520a0d",
+        "0248880a71bff0f6",
+        "6b4e426d5a9c4e5f"
+      ],
+      "context": "Sentence doc_1_s5",
+      "signature": "06e3d521fbb77dab",
+      "metadata": {
+        "char_start": 520,
+        "char_end": 640
+      }
+    },
+    "doc_1_s6": {
+      "id": "doc_1_s6",
+      "type": "sentence",
+      "children": [
+        {
+          "id": "0d86e089f0f4206f",
+          "value": "This",
+          "type": "word",
+          "position": 94,
+          "metadata": {
+            "char_start": 641,
+            "char_end": 645,
+            "sep": " "
+          }
+        },
+        {
+          "id": "c2c1a3288da95d0b",
+          "value": "provides",
+          "type": "word",
+          "position": 95,
+          "metadata": {
+            "char_start": 646,
+            "char_end": 654,
+            "sep": " "
+          }
+        },
+        {
+          "id": "34b84e08036fe232",
+          "value": "deterministic",
+          "type": "word",
+          "position": 96,
+          "metadata": {
+            "char_start": 655,
+            "char_end": 668,
+            "sep": " "
+          }
+        },
+        {
+          "id": "84beceb697ea38fc",
+          "value": "results",
+          "type": "word",
+          "position": 97,
+          "metadata": {
+            "char_start": 669,
+            "char_end": 676,
+            "sep": " "
+          }
+        },
+        {
+          "id": "76244e0a7a412df4",
+          "value": "-",
+          "type": "word",
+          "position": 98,
+          "metadata": {
+            "char_start": 677,
+            "char_end": 678,
+            "sep": " "
+          }
+        },
+        {
+          "id": "d0f24af2f4b1a7e5",
+          "value": "the",
+          "type": "word",
+          "position": 99,
+          "metadata": {
+            "char_start": 679,
+            "char_end": 682,
+            "sep": " "
+          }
+        },
+        {
+          "id": "e5fa8e3450afcb51",
+          "value": "same",
+          "type": "word",
+          "position": 100,
+          "metadata": {
+            "char_start": 683,
+            "char_end": 687,
+            "sep": " "
+          }
+        },
+        {
+          "id": "cbf47446debd167a",
+          "value": "query",
+          "type": "word",
+          "position": 101,
+          "metadata": {
+            "char_start": 688,
+            "char_end": 693,
+            "sep": " "
+          }
+        },
+        {
+          "id": "339e8368ed210396",
+          "value": "always",
+          "type": "word",
+          "position": 102,
+          "metadata": {
+            "char_start": 698,
+            "char_end": 704,
+            "sep": "\n    "
+          }
+        },
+        {
+          "id": "b767bceb699f397c",
+          "value": "produces",
+          "type": "word",
+          "position": 103,
+          "metadata": {
+            "char_start": 705,
+            "char_end": 713,
+            "sep": " "
+          }
+        },
+        {
+          "id": "07eb9d8060031c0c",
+          "value": "the",
+          "type": "word",
+          "position": 104,
+          "metadata": {
+            "char_start": 714,
+            "char_end": 717,
+            "sep": " "
+          }
+        },
+        {
+          "id": "695e76db311261d4",
+          "value": "same",
+          "type": "word",
+          "position": 105,
+          "metadata": {
+            "char_start": 718,
+            "char_end": 722,
+            "sep": " "
+          }
+        },
+        {
+          "id": "533dce1856072c2b",
+          "value": "answer",
+          "type": "word",
+          "position": 106,
+          "metadata": {
+            "char_start": 723,
+            "char_end": 729,
+            "sep": " "
+          }
+        },
+        {
+          "id": "6a46db8b0b90e7f2",
+          "value": ".",
+          "type": "word",
+          "position": 107,
+          "metadata": {
+            "char_start": 729,
+            "char_end": 730,
+            "sep": ""
+          }
+        }
+      ],
+      "child_ids": [
+        "0d86e089f0f4206f",
+        "c2c1a3288da95d0b",
+        "34b84e08036fe232",
+        "84beceb697ea38fc",
+        "76244e0a7a412df4",
+        "d0f24af2f4b1a7e5",
+        "e5fa8e3450afcb51",
+        "cbf47446debd167a",
+        "339e8368ed210396",
+        "b767bceb699f397c",
+        "07eb9d8060031c0c",
+        "695e76db311261d4",
+        "533dce1856072c2b",
+        "6a46db8b0b90e7f2"
+      ],
+      "context": "Sentence doc_1_s6",
+      "signature": "3988e9277e57b160",
+      "metadata": {
+        "char_start": 640,
+        "char_end": 730
+      }
+    },
+    "doc_1_s7": {
+      "id": "doc_1_s7",
+      "type": "sentence",
+      "children": [
+        {
+          "id": "d8b0d2023642b845",
+          "value": "It",
+          "type": "word",
+          "position": 108,
+          "metadata": {
+            "char_start": 731,
+            "char_end": 733,
+            "sep": " "
+          }
+        },
+        {
+          "id": "6eb4da07cc5480fb",
+          "value": "also",
+          "type": "word",
+          "position": 109,
+          "metadata": {
+            "char_start": 734,
+            "char_end": 738,
+            "sep": " "
+          }
+        },
+        {
+          "id": "702bdeba9006d450",
+          "value": "enables",
+          "type": "word",
+          "position": 110,
+          "metadata": {
+            "char_start": 739,
+            "char_end": 746,
+            "sep": " "
+          }
+        },
+        {
+          "id": "83cade3b83cff23a",
+          "value": "exact",
+          "type": "word",
+          "position": 111,
+          "metadata": {
+            "char_start": 747,
+            "char_end": 752,
+            "sep": " "
+          }
+        },
+        {
+          "id": "96ad54cd50189b98",
+          "value": "pattern",
+          "type": "word",
+          "position": 112,
+          "metadata": {
+            "char_start": 753,
+            "char_end": 760,
+            "sep": " "
+          }
+        },
+        {
+          "id": "f1cc7cbdb44d690f",
+          "value": "matching",
+          "type": "word",
+          "position": 113,
+          "metadata": {
+            "char_start": 761,
+            "char_end": 769,
+            "sep": " "
+          }
+        },
+        {
+          "id": "6b728c86dbfde91d",
+          "value": "and",
+          "type": "word",
+          "position": 114,
+          "metadata": {
+            "char_start": 770,
+            "char_end": 773,
+            "sep": " "
+          }
+        },
+        {
+          "id": "041f9a67c73f5853",
+          "value": "reduces",
+          "type": "word",
+          "position": 115,
+          "metadata": {
+            "char_start": 778,
+            "char_end": 785,
+            "sep": "\n    "
+          }
+        },
+        {
+          "id": "5430a4e7cfab1704",
+          "value": "hallucination",
+          "type": "word",
+          "position": 116,
+          "metadata": {
+            "char_start": 786,
+            "char_end": 799,
+            "sep": " "
+          }
+        },
+        {
+          "id": "f739d47843a55ebd",
+          "value": "rates",
+          "type": "word",
+          "position": 117,
+          "metadata": {
+            "char_start": 800,
+            "char_end": 805,
+            "sep": " "
+          }
+        },
+        {
+          "id": "6b47493d788e3177",
+          "value": "significantly",
+          "type": "word",
+          "position": 118,
+          "metadata": {
+            "char_start": 806,
+            "char_end": 819,
+            "sep": " "
+          }
+        },
+        {
+          "id": "c114009443edf368",
+          "value": ".",
+          "type": "word",
+          "position": 119,
+          "metadata": {
+            "char_start": 819,
+            "char_end": 820,
+            "sep": ""
+          }
+        }
+      ],
+      "child_ids": [
+        "d8b0d2023642b845",
+        "6eb4da07cc5480fb",
+        "702bdeba9006d450",
+        "83cade3b83cff23a",
+        "96ad54cd50189b98",
+        "f1cc7cbdb44d690f",
+        "6b728c86dbfde91d",
+        "041f9a67c73f5853",
+        "5430a4e7cfab1704",
+        "f739d47843a55ebd",
+        "6b47493d788e3177",
+        "c114009443edf368"
+      ],
+      "context": "Sentence doc_1_s7",
+      "signature": "01353972283d3f0c",
+      "metadata": {
+        "char_start": 730,
+        "char_end": 820
+      }
+    },
+    "doc_1_s8": {
+      "id": "doc_1_s8",
+      "type": "sentence",
+      "children": [
+        {
+          "id": "567dc2d53968e687",
+          "value": "The",
+          "type": "word",
+          "position": 120,
+          "metadata": {
+            "char_start": 830,
+            "char_end": 833,
+            "sep": "\n    \n    "
+          }
+        },
+        {
+          "id": "e56ca971e608beba",
+          "value": "system",
+          "type": "word",
+          "position": 121,
+          "metadata": {
+            "char_start": 834,
+            "char_end": 840,
+            "sep": " "
+          }
+        },
+        {
+          "id": "6902914750db25c0",
+          "value": "works",
+          "type": "word",
+          "position": 122,
+          "metadata": {
+            "char_start": 841,
+            "char_end": 846,
+            "sep": " "
+          }
+        },
+        {
+          "id": "1bb800d660e25cf3",
+          "value": "by",
+          "type": "word",
+          "position": 123,
+          "metadata": {
+            "char_start": 847,
+            "char_end": 849,
+            "sep": " "
+          }
+        },
+        {
+          "id": "bcd71e12a9e441e9",
+          "value": "first",
+          "type": "word",
+          "position": 124,
+          "metadata": {
+            "char_start": 850,
+            "char_end": 855,
+            "sep": " "
+          }
+        },
+        {
+          "id": "e172d18ae0f85821",
+          "value": "tokenizing",
+          "type": "word",
+          "position": 125,
+          "metadata": {
+            "char_start": 856,
+            "char_end": 866,
+            "sep": " "
+          }
+        },
+        {
+          "id": "38f3b87a02d16f49",
+          "value": "text",
+          "type": "word",
+          "position": 126,
+          "metadata": {
+            "char_start": 867,
+            "char_end": 871,
+            "sep": " "
+          }
+        },
+        {
+          "id": "4de9e96547571f76",
+          "value": "into",
+          "type": "word",
+          "position": 127,
+          "metadata": {
+            "char_start": 872,
+            "char_end": 876,
+            "sep": " "
+          }
+        },
+        {
+          "id": "90c972f6678f9b82",
+          "value": "elementary",
+          "type": "word",
+          "position": 128,
+          "metadata": {
+            "char_start": 877,
+            "char_end": 887,
+            "sep": " "
+          }
+        },
+        {
+          "id": "43797f04c7ebc5f8",
+          "value": "features",
+          "type": "word",
+          "position": 129,
+          "metadata": {
+            "char_start": 888,
+            "char_end": 896,
+            "sep": " "
+          }
+        },
+        {
+          "id": "116e6c4b28ab0530",
+          "value": ",",
+          "type": "word",
+          "position": 130,
+          "metadata": {
+            "char_start": 896,
+            "char_end": 897,
+            "sep": ""
+          }
+        },
+        {
+          "id": "fa9aaf3adbdcc92a",
+          "value": "then",
+          "type": "word",
+          "position": 131,
+          "metadata": {
+            "char_start": 898,
+            "char_end": 902,
+            "sep": " "
+          }
+        },
+        {
+          "id": "6866dc2d3f4e123c",
+          "value": "building",
+          "type": "word",
+          "position": 132,
+          "metadata": {
+            "char_start": 903,
+            "char_end": 911,
+            "sep": " "
+          }
+        },
+        {
+          "id": "8766c4c120bccfee",
+          "value": "composite",
+          "type": "word",
+          "position": 133,
+          "metadata": {
+            "char_start": 916,
+            "char_end": 925,
+            "sep": "\n    "
+          }
+        },
+        {
+          "id": "6e4bc385aa3e18f6",
+          "value": "features",
+          "type": "word",
+          "position": 134,
+          "metadata": {
+            "char_start": 926,
+            "char_end": 934,
+            "sep": " "
+          }
+        },
+        {
+          "id": "e2e383f60cf481f1",
+          "value": "hierarchically",
+          "type": "word",
+          "position": 135,
+          "metadata": {
+            "char_start": 935,
+            "char_end": 949,
+            "sep": " "
+          }
+        },
+        {
+          "id": "c895cbb51ac8e2cb",
+          "value": ".",
+          "type": "word",
+          "position": 136,
+          "metadata": {
+            "char_start": 949,
+            "char_end": 950,
+            "sep": ""
+          }
+        }
+      ],
+      "child_ids": [
+        "567dc2d53968e687",
+        "e56ca971e608beba",
+        "6902914750db25c0",
+        "1bb800d660e25cf3",
+        "bcd71e12a9e441e9",
+        "e172d18ae0f85821",
+        "38f3b87a02d16f49",
+        "4de9e96547571f76",
+        "90c972f6678f9b82",
+        "43797f04c7ebc5f8",
+        "116e6c4b28ab0530",
+        "fa9aaf3adbdcc92a",
+        "6866dc2d3f4e123c",
+        "8766c4c120bccfee",
+        "6e4bc385aa3e18f6",
+        "e2e383f60cf481f1",
+        "c895cbb51ac8e2cb"
+      ],
+      "context": "Sentence doc_1_s8",
+      "signature": "874c84c6e39f2c94",
+      "metadata": {
+        "char_start": 820,
+        "char_end": 950
+      }
+    },
+    "doc_1_s9": {
+      "id": "doc_1_s9",
+      "type": "sentence",
+      "children": [
+        {
+          "id": "ab01967a511d10f0",
+          "value": "This",
+          "type": "word",
+          "position": 137,
+          "metadata": {
+            "char_start": 951,
+            "char_end": 955,
+            "sep": " "
+          }
+        },
+        {
+          "id": "f867f15bc67f287c",
+          "value": "creates",
+          "type": "word",
+          "position": 138,
+          "metadata": {
+            "char_start": 956,
+            "char_end": 963,
+            "sep": " "
+          }
+        },
+        {
+          "id": "446a35c50477a99d",
+          "value": "a",
+          "type": "word",
+          "position": 139,
+          "metadata": {
+            "char_start": 964,
+            "char_end": 965,
+            "sep": " "
+          }
+        },
+        {
+          "id": "07ac2787c5fb1df3",
+          "value": "multi",
+          "type": "word",
+          "position": 140,
+          "metadata": {
+            "char_start": 966,
+            "char_end": 971,
+            "sep": " "
+          }
+        },
+        {
+          "id": "19f1e7a7da761dea",
+          "value": "-",
+          "type": "word",
+          "position": 141,
+          "metadata": {
+            "char_start": 971,
+            "char_end": 972,
+            "sep": ""
+          }
+        },
+        {
+          "id": "eb86db6643bd7b69",
+          "value": "level",
+          "type": "word",
+          "position": 142,
+          "metadata": {
+            "char_start": 972,
+            "char_end": 977,
+            "sep": ""
+          }
+        },
+        {
+          "id": "a06ab9e18a124c16",
+          "value": "representation",
+          "type": "word",
+          "position": 143,
+          "metadata": {
+            "char_start": 978,
+            "char_end": 992,
+            "sep": " "
+          }
+        },
+        {
+          "id": "a7ba042c81f40373",
+          "value": "that",
+          "type": "word",
+          "position": 144,
+          "metadata": {
+            "char_start": 993,
+            "char_end": 997,
+            "sep": " "
+          }
+        },
+        {
+          "id": "5029b93434fc4e3a",
+          "value": "preserves",
+          "type": "word",
+          "position": 145,
+          "metadata": {
+            "char_start": 1002,
+            "char_end": 1011,
+            "sep": "\n    "
+          }
+        },
+        {
+          "id": "07c441725b92aea9",
+          "value": "both",
+          "type": "word",
+          "position": 146,
+          "metadata": {
+            "char_start": 1012,
+            "char_end": 1016,
+            "sep": " "
+          }
+        },
+        {
+          "id": "87b7e9f0cc81f319",
+          "value": "content",
+          "type": "word",
+          "position": 147,
+          "metadata": {
+            "char_start": 1017,
+            "char_end": 1024,
+            "sep": " "
+          }
+        },
+        {
+          "id": "3207c48931db3c06",
+          "value": "and",
+          "type": "word",
+          "position": 148,
+          "metadata": {
+            "char_start": 1025,
+            "char_end": 1028,
+            "sep": " "
+          }
+        },
+        {
+          "id": "977b9442554a475e",
+          "value": "structure",
+          "type": "word",
+          "position": 149,
+          "metadata": {
+            "char_start": 1029,
+            "char_end": 1038,
+            "sep": " "
+          }
+        },
+        {
+          "id": "d5158b6e5fb0a50f",
+          "value": ".",
+          "type": "word",
+          "position": 150,
+          "metadata": {
+            "char_start": 1038,
+            "char_end": 1039,
+            "sep": ""
+          }
+        }
+      ],
+      "child_ids": [
+        "ab01967a511d10f0",
+        "f867f15bc67f287c",
+        "446a35c50477a99d",
+        "07ac2787c5fb1df3",
+        "19f1e7a7da761dea",
+        "eb86db6643bd7b69",
+        "a06ab9e18a124c16",
+        "a7ba042c81f40373",
+        "5029b93434fc4e3a",
+        "07c441725b92aea9",
+        "87b7e9f0cc81f319",
+        "3207c48931db3c06",
+        "977b9442554a475e",
+        "d5158b6e5fb0a50f"
+      ],
+      "context": "Sentence doc_1_s9",
+      "signature": "8e4ef6c602d976d0",
+      "metadata": {
+        "char_start": 950,
+        "char_end": 1039
+      }
+    },
+    "doc_1_s10": {
+      "id": "doc_1_s10",
+      "type": "sentence",
+      "children": [
+        {
+          "id": "8899761feeac5f0b",
+          "value": "The",
+          "type": "word",
+          "position": 151,
+          "metadata": {
+            "char_start": 1040,
+            "char_end": 1043,
+            "sep": " "
+          }
+        },
+        {
+          "id": "8db401943cad8715",
+          "value": "structure",
+          "type": "word",
+          "position": 152,
+          "metadata": {
+            "char_start": 1044,
+            "char_end": 1053,
+            "sep": " "
+          }
+        },
+        {
+          "id": "a929656ad814c33a",
+          "value": "learning",
+          "type": "word",
+          "position": 153,
+          "metadata": {
+            "char_start": 1054,
+            "char_end": 1062,
+            "sep": " "
+          }
+        },
+        {
+          "id": "19c2ede0a0c93792",
+          "value": "component",
+          "type": "word",
+          "position": 154,
+          "metadata": {
+            "char_start": 1063,
+            "char_end": 1072,
+            "sep": " "
+          }
+        },
+        {
+          "id": "0231a21f1a4dc115",
+          "value": "identifies",
+          "type": "word",
+          "position": 155,
+          "metadata": {
+            "char_start": 1073,
+            "char_end": 1083,
+            "sep": " "
+          }
+        },
+        {
+          "id": "64ad031813c92c36",
+          "value": "recurring",
+          "type": "word",
+          "position": 156,
+          "metadata": {
+            "char_start": 1088,
+            "char_end": 1097,
+            "sep": "\n    "
+          }
+        },
+        {
+          "id": "7d737df7678f012e",
+          "value": "patterns",
+          "type": "word",
+          "position": 157,
+          "metadata": {
+            "char_start": 1098,
+            "char_end": 1106,
+            "sep": " "
+          }
+        },
+        {
+          "id": "65e3cbd02ee20cd2",
+          "value": "and",
+          "type": "word",
+          "position": 158,
+          "metadata": {
+            "char_start": 1107,
+            "char_end": 1110,
+            "sep": " "
+          }
+        },
+        {
+          "id": "8949a8b544b08181",
+          "value": "creates",
+          "type": "word",
+          "position": 159,
+          "metadata": {
+            "char_start": 1111,
+            "char_end": 1118,
+            "sep": " "
+          }
+        },
+        {
+          "id": "b7b000322ac6ef1d",
+          "value": "reusable",
+          "type": "word",
+          "position": 160,
+          "metadata": {
+            "char_start": 1119,
+            "char_end": 1127,
+            "sep": " "
+          }
+        },
+        {
+          "id": "c8a2adf888149d1e",
+          "value": "templates",
+          "type": "word",
+          "position": 161,
+          "metadata": {
+            "char_start": 1128,
+            "char_end": 1137,
+            "sep": " "
+          }
+        },
+        {
+          "id": "901e52f25040e2f8",
+          "value": ".",
+          "type": "word",
+          "position": 162,
+          "metadata": {
+            "char_start": 1137,
+            "char_end": 1138,
+            "sep": ""
+          }
+        }
+      ],
+      "child_ids": [
+        "8899761feeac5f0b",
+        "8db401943cad8715",
+        "a929656ad814c33a",
+        "19c2ede0a0c93792",
+        "0231a21f1a4dc115",
+        "64ad031813c92c36",
+        "7d737df7678f012e",
+        "65e3cbd02ee20cd2",
+        "8949a8b544b08181",
+        "b7b000322ac6ef1d",
+        "c8a2adf888149d1e",
+        "901e52f25040e2f8"
+      ],
+      "context": "Sentence doc_1_s10",
+      "signature": "6cf706a9d6b952f6",
+      "metadata": {
+        "char_start": 1039,
+        "char_end": 1138
+      }
+    },
+    "document_doc_1": {
+      "id": "document_doc_1",
+      "type": "document",
+      "children": [],
+      "child_ids": [
+        "doc_1_s0",
+        "doc_1_s1",
+        "doc_1_s2",
+        "doc_1_s3",
+        "doc_1_s4",
+        "doc_1_s5",
+        "doc_1_s6",
+        "doc_1_s7",
+        "doc_1_s8",
+        "doc_1_s9",
+        "doc_1_s10"
+      ],
+      "context": "Root document",
+      "signature": "5a41f0c80bc108a1",
+      "metadata": {}
+    }
+  },
+  "hierarchy": {
+    "doc_1_s0": [
+      "e2ea440a9c18e53c",
+      "df42eddc8a36fb92",
+      "a67409e363909618",
+      "0ccbb182d7d184dd",
+      "fa099072e747f95f",
+      "3e3f24c6f3f4fb95",
+      "24e563d33e94b653",
+      "95b8a9f25045ce8a",
+      "d3c42f8dacdeefea",
+      "a02ac30199f45bf2",
+      "cb55cb48db783dd0",
+      "63eff69aec161efe",
+      "90d1f2547b157535",
+      "ca049b094f6934bd",
+      "dcdcb6f5dc31f887",
+      "bb4b2742d161b3e6",
+      "f2b3dec724929b4b",
+      "d5d9b936f5eaa2bf",
+      "bea7cfdb9f3e4a96"
+    ],
+    "doc_1_s1": [
+      "c93dd49f1ec730c4",
+      "cf51a12a7c39475c",
+      "64663dcc6e273a5d",
+      "e0379eb9b3d9a6f3",
+      "49b185e7205d8738",
+      "e351931ea6557471",
+      "9dceb5eee777e8c6",
+      "69a1eeaa8d7ad897",
+      "815ccd8f02d0ecd1",
+      "2ed8de3c2a079e27",
+      "5cf2aac2969ba84c",
+      "6236f5772d7c4b07",
+      "73d5881b2f85b3e1",
+      "ec260cc4e0605146",
+      "a39ef32dc8cd9587",
+      "ec4e67e0e2358af8",
+      "b35a8dd000425c7b"
+    ],
+    "doc_1_s2": [
+      "832d62fbd7521df6",
+      "933be51b68dd1bb0",
+      "aa6474554768950f",
+      "a36ada40531ad261",
+      "2255a2883818d4a1",
+      "0456b776fa117209",
+      "c5e78506a188ea98",
+      "0bdd069a770451d5",
+      "1443ac86d6310f4f"
+    ],
+    "doc_1_s3": [
+      "a799868bfa02adbc",
+      "8bd1d4bf9a18ed3a",
+      "16c20f3a34619042",
+      "6f8956a66e5de12f",
+      "f65556dff1400a78",
+      "7282474e57dfdb75",
+      "8aa245578c286fc3",
+      "1c992476b6318cf3",
+      "0668111dfba1ec62",
+      "53fe2eac4ce96e7c",
+      "38ed49f7d0aa6f12",
+      "bce3df54f83ee2ab",
+      "8b99493d4883e93a",
+      "efa14b07400e4176"
+    ],
+    "doc_1_s4": [
+      "019e2f06e24142f8",
+      "7023925b9a61bcdc",
+      "39710c729c6ba71c",
+      "e6ed940e1da6274e",
+      "89a48a6d2cc75108",
+      "0d38df082d1dbc8c",
+      "c6c3aeb363b61011",
+      "37ecf72699329c3c",
+      "0ee8fab0567da1ba",
+      "64519d08230847fa",
+      "73ff65e59bf41ab8",
+      "be0e887b5fbfa38f",
+      "f7c74fb6977f3b88",
+      "391299cbdb7cb296",
+      "6e9a3bb9e4528322",
+      "c52277a1a96bc56b",
+      "d58bc38356d8988d",
+      "efff3368824a058d"
+    ],
+    "doc_1_s5": [
+      "e63d1dd7d3244edd",
+      "5736ec832ef6c443",
+      "7e6977a210d5f117",
+      "a46a7dacdda5bcf4",
+      "81f07ca59ffaff99",
+      "27b4aeff30c38bc6",
+      "d268c8c2b77c94be",
+      "85607a29a5f85a13",
+      "691c5a9129fdc4b4",
+      "93a30e0e5a33c535",
+      "6d106fea369d62a4",
+      "966c6cec8390103e",
+      "135222de10106d02",
+      "907b70b7e406e371",
+      "5da309eb4b520a0d",
+      "0248880a71bff0f6",
+      "6b4e426d5a9c4e5f"
+    ],
+    "doc_1_s6": [
+      "0d86e089f0f4206f",
+      "c2c1a3288da95d0b",
+      "34b84e08036fe232",
+      "84beceb697ea38fc",
+      "76244e0a7a412df4",
+      "d0f24af2f4b1a7e5",
+      "e5fa8e3450afcb51",
+      "cbf47446debd167a",
+      "339e8368ed210396",
+      "b767bceb699f397c",
+      "07eb9d8060031c0c",
+      "695e76db311261d4",
+      "533dce1856072c2b",
+      "6a46db8b0b90e7f2"
+    ],
+    "doc_1_s7": [
+      "d8b0d2023642b845",
+      "6eb4da07cc5480fb",
+      "702bdeba9006d450",
+      "83cade3b83cff23a",
+      "96ad54cd50189b98",
+      "f1cc7cbdb44d690f",
+      "6b728c86dbfde91d",
+      "041f9a67c73f5853",
+      "5430a4e7cfab1704",
+      "f739d47843a55ebd",
+      "6b47493d788e3177",
+      "c114009443edf368"
+    ],
+    "doc_1_s8": [
+      "567dc2d53968e687",
+      "e56ca971e608beba",
+      "6902914750db25c0",
+      "1bb800d660e25cf3",
+      "bcd71e12a9e441e9",
+      "e172d18ae0f85821",
+      "38f3b87a02d16f49",
+      "4de9e96547571f76",
+      "90c972f6678f9b82",
+      "43797f04c7ebc5f8",
+      "116e6c4b28ab0530",
+      "fa9aaf3adbdcc92a",
+      "6866dc2d3f4e123c",
+      "8766c4c120bccfee",
+      "6e4bc385aa3e18f6",
+      "e2e383f60cf481f1",
+      "c895cbb51ac8e2cb"
+    ],
+    "doc_1_s9": [
+      "ab01967a511d10f0",
+      "f867f15bc67f287c",
+      "446a35c50477a99d",
+      "07ac2787c5fb1df3",
+      "19f1e7a7da761dea",
+      "eb86db6643bd7b69",
+      "a06ab9e18a124c16",
+      "a7ba042c81f40373",
+      "5029b93434fc4e3a",
+      "07c441725b92aea9",
+      "87b7e9f0cc81f319",
+      "3207c48931db3c06",
+      "977b9442554a475e",
+      "d5158b6e5fb0a50f"
+    ],
+    "doc_1_s10": [
+      "8899761feeac5f0b",
+      "8db401943cad8715",
+      "a929656ad814c33a",
+      "19c2ede0a0c93792",
+      "0231a21f1a4dc115",
+      "64ad031813c92c36",
+      "7d737df7678f012e",
+      "65e3cbd02ee20cd2",
+      "8949a8b544b08181",
+      "b7b000322ac6ef1d",
+      "c8a2adf888149d1e",
+      "901e52f25040e2f8"
+    ],
+    "document_doc_1": [
+      "doc_1_s0",
+      "doc_1_s1",
+      "doc_1_s2",
+      "doc_1_s3",
+      "doc_1_s4",
+      "doc_1_s5",
+      "doc_1_s6",
+      "doc_1_s7",
+      "doc_1_s8",
+      "doc_1_s9",
+      "doc_1_s10"
+    ]
+  },
+  "metadata": {
+    "trailing": "\n    "
+  }
+}
