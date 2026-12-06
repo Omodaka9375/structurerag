@@ -1008,3 +1008,71 @@ class TestNumberChecking:
         assert result.to_dict()["unverified_numbers"] == ["5000"]
         report = rag.verify_answer(claim)
         assert report["hallucinations"][0]["unverified_numbers"] == ["5000"]
+
+
+# ── Deterministic repair ─────────────────────────────────────────────────
+
+
+class TestDeterministicRepair:
+    """Refused claims come back with a corrected version proposed from the
+    passage the gate judged them against. No model, no generation: anchors
+    into the passage pick the replacement, closest to the licensed neighbor
+    wins, ties break by passage position.
+    """
+
+    def _rag(self, corpus):
+        rag = StructureRAG()
+        rag.add_document(corpus)
+        return rag
+
+    def test_fabricated_word_replaced_from_passage(self):
+        rag = self._rag(
+            "The turbine uses a bronze bearing. The pump moves water uphill.")
+        report = rag.verify_answer("The turbine uses a titanium bearing.")
+        repair = report["hallucinations"][0]["repair"]
+        assert repair["text"] == "The turbine uses a bronze bearing."
+        assert repair["replacements"] == [{"from": "titanium", "to": "bronze"}]
+        assert repair["source"]["content"] == "The turbine uses a bronze bearing ."
+        assert repair["source"]["document_id"] == "doc_1"
+
+    def test_wrong_number_repaired(self):
+        rag = self._rag("The turbine spins at 3,000 RPM.")
+        report = rag.verify_answer("The turbine spins at 5000 RPM.")
+        repair = report["hallucinations"][0]["repair"]
+        assert repair["replacements"] == [{"from": "5000", "to": "3000"}]
+        assert repair["text"] == "The turbine spins at 3000 RPM."
+
+    def test_unrepairable_terms_stay_untouched(self):
+        """The repair only uses the one passage the gate judged the claim
+        against. A term that passage cannot fix is left as-is, honestly."""
+        rag = self._rag("The turbine spins at 3,000 RPM.")
+        report = rag.verify_answer(
+            "The turbine spins at 5000 RPM with a titanium bearing.")
+        repair = report["hallucinations"][0]["repair"]
+        assert repair["replacements"] == [{"from": "5000", "to": "3000"}]
+        assert "titanium" in repair["text"]
+
+    def test_verified_claim_gets_no_repair(self):
+        rag = self._rag("The turbine spins at 3,000 RPM.")
+        result = rag.verifier.verify_claim(
+            Claim(id="c", text="The turbine spins at 3,000 RPM.",
+                  start_pos=0, end_pos=31))
+        assert result.is_verified
+        assert result.repair is None
+
+    def test_no_supporting_passage_no_repair(self):
+        rag = self._rag("The turbine spins at 3,000 RPM.")
+        result = rag.verifier.verify_claim(
+            Claim(id="c", text="Quantum dragons dance nightly.",
+                  start_pos=0, end_pos=28))
+        assert result.repair is None
+
+    def test_repair_reaches_to_dict_and_report(self):
+        rag = self._rag("The turbine uses a bronze bearing.")
+        claim = "The turbine uses a titanium bearing."
+        result = rag.verifier.verify_claim(
+            Claim(id="c", text=claim, start_pos=0, end_pos=len(claim)))
+        assert result.to_dict()["repair"] == result.repair
+        report = rag.verify_answer(claim)
+        assert report["hallucinations"][0]["repair"]["text"] == \
+            "The turbine uses a bronze bearing."

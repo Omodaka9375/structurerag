@@ -60,6 +60,7 @@ class VerificationResult:
     unexplained_terms: List[str] = field(default_factory=list)
     spans: List[GroundingSpan] = field(default_factory=list)
     unverified_numbers: List[str] = field(default_factory=list)
+    repair: Optional[Dict[str, Any]] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -73,6 +74,7 @@ class VerificationResult:
             'unexplained_terms': self.unexplained_terms,
             'spans': [s.to_dict() for s in self.spans],
             'unverified_numbers': self.unverified_numbers,
+            'repair': self.repair,
         }
 
 
@@ -201,6 +203,15 @@ class GroundingVerifier:
             and confidence >= 0.35
         )
 
+        # Deterministic repair: only for refused claims, and only proposed
+        # against the one passage the gate judged the claim against. A
+        # contradicted claim gets no repair - nothing trustworthy to aim at.
+        repair = None
+        if not is_verified and best_result is not None:
+            repair = self._suggest_repair(
+                claim.text, set(unexplained), set(unverified_numbers),
+                best_result, best_vocab)
+
         # Build source references
         source_refs = []
         for result in supporting[:3]:
@@ -224,6 +235,7 @@ class GroundingVerifier:
             unexplained_terms=sorted(unexplained),
             spans=spans,
             unverified_numbers=unverified_numbers,
+            repair=repair,
         )
     
     def _extract_claims(self, text: str, method: str) -> List[Claim]:
@@ -625,6 +637,92 @@ class GroundingVerifier:
         coverage = (len(claim_terms) - len(unexplained & claim_terms)) / len(claim_terms)
         return max(0.0, min(1.0, base * coverage))
     
+    def _suggest_repair(self, claim_text: str, unexplained: Set[str],
+                        unverified_numbers: Set[str],
+                        best_result: SearchResult,
+                        best_vocab: Set[str]) -> Dict[str, Any]:
+        """Propose a corrected claim from the best supporting passage.
+
+        For every refused term (unexplained word or unverified number) the
+        claim's licensed content neighbors anchor into the passage; passage
+        tokens sitting within two words of an anchor and absent from the claim
+        are replacement candidates. Closest to the anchor wins, ties broken by
+        passage position - no model, no generation, fully reproducible.
+
+        Refused terms with no licensed neighbor stay untouched: the repair is
+        honest about what it could not fix. The passage itself rides along as
+        the citation the corrected sentence must be checked against.
+        """
+        def canonical(token: str) -> str:
+            token = token.lower()
+            if any(ch.isdigit() for ch in token):
+                token = self._canonicalize_numbers(token)
+            return token
+
+        def is_content(token: str) -> bool:
+            return (token not in self._STOP_WORDS
+                    and token not in self._NEGATION_WORDS)
+
+        def is_licensed(token: str) -> bool:
+            return bool(self._normalize_terms({token}) & best_vocab)
+
+        claim_tokens = [(canonical(m.group(0)), m.start(), m.end())
+                        for m in self._TOKEN_RE.finditer(claim_text)]
+        claim_words = {tok for tok, _, _ in claim_tokens}
+        repairable = set(unexplained) | set(unverified_numbers)
+
+        passage = [canonical(m.group(0))
+                   for m in self._TOKEN_RE.finditer(best_result.content)]
+        positions: Dict[str, List[int]] = {}
+        for i, tok in enumerate(passage):
+            positions.setdefault(tok, []).append(i)
+
+        rep_map: Dict[str, str] = {}
+        first_at: Dict[str, int] = {}
+        for target in sorted(repairable):
+            best = None  # (anchor distance, passage position, candidate)
+            for i, (tok, start, _) in enumerate(claim_tokens):
+                if tok != target:
+                    continue
+                first_at.setdefault(target, start)
+                for j in range(max(0, i - 2), min(len(claim_tokens), i + 3)):
+                    if j == i:
+                        continue
+                    anchor = claim_tokens[j][0]
+                    if not is_content(anchor) or not is_licensed(anchor):
+                        continue
+                    for pi in positions.get(anchor, []):
+                        for pj in range(max(0, pi - 2), min(len(passage), pi + 3)):
+                            cand = passage[pj]
+                            if (cand in claim_words or not is_content(cand)
+                                    or cand in repairable):
+                                continue
+                            ranked = (abs(pj - pi), pi, cand)
+                            if best is None or ranked < best:
+                                best = ranked
+            if best is not None:
+                rep_map[target] = best[2]
+
+        corrected = claim_text
+        if rep_map:
+            for tok, start, end in reversed(claim_tokens):
+                if tok in rep_map:
+                    corrected = corrected[:start] + rep_map[tok] + corrected[end:]
+
+        return {
+            'text': corrected,
+            'replacements': [
+                {'from': target, 'to': rep_map[target]}
+                for target in sorted(rep_map, key=lambda t: first_at[t])
+            ],
+            'source': {
+                'content': best_result.content,
+                'feature_id': best_result.feature_id,
+                'path': best_result.path,
+                'document_id': best_result.metadata.get('document_id'),
+            },
+        }
+
     def detect_hallucinations(self, text: str) -> List[Dict[str, Any]]:
         """
         Detect potentially hallucinated content in text.
@@ -642,6 +740,7 @@ class GroundingVerifier:
                     'unexplained_terms': result.unexplained_terms,
                     'spans': [s.to_dict() for s in result.spans],
                     'unverified_numbers': result.unverified_numbers,
+                    'repair': result.repair,
                     'reason': 'No supporting evidence found in knowledge base',
                     'suggestion': 'Verify this claim against source documents'
                 })

@@ -1,0 +1,46 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+==============================================================================
+  scifact: 5183 docs / 200 test queries
+==============================================================================
+
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]
+Loading weights: 100%|##########| 103/103 [00:00<00:00, 3809.64it/s]
+
+method                  nDCG@10   Rec@10   Rec@100   MRR@10    ms/q    idx ms
+------------------------------------------------------------------------------
+TF-IDF (sklearn)          66.0%    81.2%     91.7%    61.8%   2.08     1778
+BM25 (textbook)           68.5%    81.2%     91.4%    65.3%  24.28      512
+StructureRAG (BM25)       59.2%    72.5%     89.1%    55.7%  29.99    32566
+StructureRAG (doc-level)    68.7%    80.8%     91.9%    65.5%  11.08        0
+StructureRAG (doc+rule rerank)    37.5%    49.5%     77.7%    34.4%  93.48        0
+
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]
+Loading weights: 100%|##########| 105/105 [00:00<00:00, 7981.77it/s]
+StructureRAG (doc+cross-encoder)    67.8%    79.8%     91.9%    64.8% 918.96        0
+Dense MiniLM              63.7%    77.2%     92.8%    59.9%   9.33    24715
+
+  Compare against the BEIR leaderboard numbers in Thakur et al.
+  2021 (arXiv:2104.08663) for these datasets before reading the
+  absolute values as good or bad.
+
+==============================================================================
+  nfcorpus: 3633 docs / 200 test queries
+==============================================================================
+
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]
+Loading weights: 100%|##########| 103/103 [00:00<00:00, 6044.68it/s]
+
+method                  nDCG@10   Rec@10   Rec@100   MRR@10    ms/q    idx ms
+------------------------------------------------------------------------------
+TF-IDF (sklearn)          35.0%    16.8%     22.8%    56.3%   1.83      581
+BM25 (textbook)           35.1%    16.6%     22.7%    56.7%   6.25      453
+StructureRAG (BM25)       33.5%    16.2%     23.4%    53.4%   8.45    26822
+StructureRAG (doc-level)    35.5%    16.9%     22.9%    56.4%   5.77        0
+StructureRAG (doc+rule rerank)    31.2%    14.8%     22.0%    48.8%  27.18        0
+StructureRAG (doc+cross-encoder)    38.5%    16.9%     24.1%    61.6% 409.01        0
+Dense MiniLM              34.4%    16.0%     29.1%    53.7%   8.57    11875
+
+  Compare against the BEIR leaderboard numbers in Thakur et al.
+  2021 (arXiv:2104.08663) for these datasets before reading the
+  absolute values as good or bad.

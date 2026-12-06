@@ -42,6 +42,7 @@ Python 3.10+. The core library has no dependencies. `sentence-transformers` is u
 | Claim verification | `verify_answer()` / `verify_claim()` - fail-closed per-term licensing |
 | Hallucination detection | `detect_hallucinations()` - names the exact unexplained words |
 | Number checking | `unverified_numbers` - canonical comparison (`3,000` == `3000`, `3.50` == `3.5`), no fuzzy path |
+| Deterministic repair | `repair` - refused claim corrected against its judging passage, with citation |
 | Span-level output | `VerificationResult.spans` - char-offset regions marked grounded or not, no model |
 | Citations | `CitationEngine` - source references for every grounded segment |
 | Multi-hop reasoning | `reason()` - graph traversal across the hierarchy |
@@ -70,6 +71,18 @@ Offsets are relative to the claim text. Ungrounded spans list the content words 
 ### Number checking
 
 Numbers are verified strictly, against the same passage that accounts for the words. Spellings compare canonically - `3,000` equals `3000`, `3.50` equals `3.5`, `007` equals `7` - but there is no fuzzy path: `5000 RPM` against a corpus of `3000 RPM` is a different fact, and unit conversion is deliberately out of scope (`3 km` never satisfies `3000 m`). Failed numbers land in `unverified_numbers` on the result, the hallucination report, and `to_dict()`, and block verification.
+
+### Deterministic repair
+
+A refused claim comes back with a corrected version proposed from the very passage the gate judged it against. Anchors are the claim's licensed content words; the passage token closest to an anchor becomes the replacement. No model, no generation, fully reproducible - and honest: terms the passage cannot fix stay untouched, and the source passage rides along as the citation.
+
+```python
+report = rag.verify_answer("The turbine uses a titanium bearing.")
+print(report["hallucinations"][0]["repair"])
+# {'text': 'The turbine uses a bronze bearing.',
+#  'replacements': [{'from': 'titanium', 'to': 'bronze'}],
+#  'source': {'content': 'The turbine uses a bronze bearing .', ...}}
+```
 
 ## API
 
@@ -108,10 +121,10 @@ Zero-shot on public BEIR datasets (200 queries; `python benchmarks/beir.py`):
 | SciFact | nDCG@10 | Recall@100 | ms/query |
 |---|---:|---:|---:|
 | BM25 (textbook) | 68.5 | 91.4 | 24 |
-| **StructureRAG (doc-level)** | **69.0** | **91.9** | **11** |
+| **StructureRAG (doc-level)** | **68.7** | **91.9** | **11** |
 | Dense MiniLM | 63.7 | 92.8 | 9 |
 
-StructureRAG matches or beats the textbook BM25 baseline on SciFact and NFCorpus (35.4 vs 35.1) at about half the query cost - and adds source paths, deterministic ordering, byte-exact reconstruction, and fail-closed verification, which no baseline provides. Dense embeddings and rank fusion were measured and removed: zero effect on retrieval quality, ~92 ms/query cost.
+StructureRAG matches or beats the textbook BM25 baseline on SciFact and NFCorpus (35.5 vs 35.1) at about half the query cost - and adds source paths, deterministic ordering, byte-exact reconstruction, and fail-closed verification, which no baseline provides. Dense embeddings and rank fusion were measured and removed: zero effect on retrieval quality, ~92 ms/query cost.
 
 Default recommendation: no reranker. The rule-based reranker hurts document ranking; the cross-encoder wins only on NFCorpus at 40-65x the cost.
 
