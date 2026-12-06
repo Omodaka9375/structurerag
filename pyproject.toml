@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "structurerag"
-version = "0.1.0"
+version = "0.2.0"
 description = "Deterministic RAG with Holistic Structural Forms - Embedding-free retrieval with full traceability"
 readme = "README.md"
 license = {text = "MIT"}
