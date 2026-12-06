@@ -3,3 +3,6 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 .env
+Kai.md
+.kai/
+.git-commit-msg.tmp
