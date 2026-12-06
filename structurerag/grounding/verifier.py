@@ -90,6 +90,17 @@ class GroundingVerifier:
             or create_default_expander()
         )
     
+    @staticmethod
+    def _relevance(result: SearchResult) -> float:
+        """Retrieval-scale relevance of a result, even after reranking.
+
+        Rerankers replace ``SearchResult.score`` with their own scale (a 0-1
+        heuristic composite or a squashed cross-encoder logit). The BM25
+        score rides along in metadata, so relevance thresholds and confidence
+        stay on the retrieval scale regardless of reranking.
+        """
+        return float(result.metadata.get('bm25_score', result.score))
+
     def verify_text(self, text: str, claim_extraction_method: str = "sentence") -> List[VerificationResult]:
         """
         Verify all claims in a text against the HSF.
@@ -141,7 +152,7 @@ class GroundingVerifier:
         for result in search_results:
             if self._has_conflict(claim.text, result.content):
                 contradicting.append(result)
-            elif result.score >= 0.35:
+            elif self._relevance(result) >= 0.35:
                 supporting.append(result)
 
         # Licensing is per passage, never pooled. Pooling across retrieved
@@ -188,28 +199,42 @@ class GroundingVerifier:
         if method == "sentence":
             # Split by sentence boundaries
             sentences = re.split(r'(?<=[.!?])\s+', text)
+            cursor = 0
             for i, sentence in enumerate(sentences):
                 sentence = sentence.strip()
                 if sentence and len(sentence) > 10:  # Skip very short sentences
+                    # find() from the cursor: a repeated sentence maps to its
+                    # own occurrence, not all of them to the first.
+                    start = text.find(sentence, cursor)
+                    if start == -1:
+                        start = text.find(sentence)
+                    else:
+                        cursor = start + len(sentence)
                     claim = Claim(
                         id=f"claim_{i}",
                         text=sentence,
-                        start_pos=text.find(sentence),
-                        end_pos=text.find(sentence) + len(sentence)
+                        start_pos=start,
+                        end_pos=start + len(sentence)
                     )
                     claims.append(claim)
         
         elif method == "clause":
             # Split by clauses (simplified)
             clauses = re.split(r'[,;:]\s+', text)
+            cursor = 0
             for i, clause in enumerate(clauses):
                 clause = clause.strip()
                 if clause and len(clause) > 20:
+                    start = text.find(clause, cursor)
+                    if start == -1:
+                        start = text.find(clause)
+                    else:
+                        cursor = start + len(clause)
                     claim = Claim(
                         id=f"claim_{i}",
                         text=clause,
-                        start_pos=text.find(clause),
-                        end_pos=text.find(clause) + len(clause)
+                        start_pos=start,
+                        end_pos=start + len(clause)
                     )
                     claims.append(claim)
         
@@ -266,6 +291,33 @@ class GroundingVerifier:
         """Tokenize text into a lowercase word set for comparison."""
         return set(re.findall(r"\b\w+(?:'\w+)?\b", text.lower()))
 
+    @staticmethod
+    def _tokenize_ordered(text: str) -> List[str]:
+        """Same tokens as _tokenize_for_comparison, in original order."""
+        return re.findall(r"\b\w+(?:'\w+)?\b", text.lower())
+
+    @staticmethod
+    def _contains_term(tokens: set, text_lower: str, term: str) -> bool:
+        """Whole-word presence of ``term``.
+
+        Substring membership puts 'fast' inside 'breakfast' and 'exact'
+        inside 'exactly', inventing contradictions out of unrelated words.
+        """
+        if re.fullmatch(r'\w+', term):
+            return term in tokens
+        # Multi-word / hyphenated terms: boundary match on the raw text.
+        return re.search(rf'\b{re.escape(term)}\b', text_lower) is not None
+
+    @staticmethod
+    def _negation_covers_shared(negations: set, ordered: List[str],
+                                shared: set) -> bool:
+        """True when a negation word sits within a few words of a shared term."""
+        for i, word in enumerate(ordered):
+            if word in negations:
+                if any(t in shared for t in ordered[i + 1:i + 5]):
+                    return True
+        return False
+
     def _is_negated_in_text(self, term: str, text: str) -> bool:
         """Check if a term is negated by a preceding phrase in the text."""
         text_lower = text.lower()
@@ -293,20 +345,34 @@ class GroundingVerifier:
         """
         claim_words = self._tokenize_for_comparison(claim)
         evidence_words = self._tokenize_for_comparison(evidence)
+        claim_ordered = self._tokenize_ordered(claim)
+        evidence_ordered = self._tokenize_ordered(evidence)
 
         claim_negations = claim_words & self._NEGATION_WORDS
         evidence_negations = evidence_words & self._NEGATION_WORDS
         content_claim = claim_words - self._NEGATION_WORDS
         content_evidence = evidence_words - self._NEGATION_WORDS
+        shared = content_claim & content_evidence
 
-        if (content_claim & content_evidence) and (claim_negations ^ evidence_negations):
-            return True
+        # A negation only contradicts when it actually negates the content the
+        # two texts share. A bare set difference fired on any negation word
+        # anywhere: 'The kit has no case included. The charger is fast.' was
+        # judged to contradict evidence that only says 'the charger is fast'.
+        if shared:
+            claim_negates_shared = self._negation_covers_shared(
+                claim_negations, claim_ordered, shared)
+            evidence_negates_shared = self._negation_covers_shared(
+                evidence_negations, evidence_ordered, shared)
+            if claim_negates_shared != evidence_negates_shared:
+                return True
 
         claim_lower = claim.lower()
         evidence_lower = evidence.lower()
         for a, b in self._ANTONYM_PAIRS:
-            a_in_claim, b_in_claim = a in claim_lower, b in claim_lower
-            a_in_ev, b_in_ev = a in evidence_lower, b in evidence_lower
+            a_in_claim = self._contains_term(claim_words, claim_lower, a)
+            b_in_claim = self._contains_term(claim_words, claim_lower, b)
+            a_in_ev = self._contains_term(evidence_words, evidence_lower, a)
+            b_in_ev = self._contains_term(evidence_words, evidence_lower, b)
 
             # Each side asserts a different member of the pair.
             if a_in_claim and not b_in_claim and b_in_ev and not a_in_ev:
@@ -366,7 +432,8 @@ class GroundingVerifier:
             return self._unexplained_terms(claim, set())
 
         scored = [
-            (self._unexplained_terms(claim, self._evidence_vocabulary(result)), result.score)
+            (self._unexplained_terms(claim, self._evidence_vocabulary(result)),
+             self._relevance(result))
             for result in supporting
         ]
         # Fewest unexplained terms wins; ties go to the higher-scoring passage.
@@ -414,7 +481,7 @@ class GroundingVerifier:
             return 0.0
 
         # Base confidence from the best supporting passage.
-        base = max(s.score for s in supporting)
+        base = max(self._relevance(s) for s in supporting)
         base += min(0.2, len(supporting) * 0.05)  # independent corroboration
 
         coverage = (len(claim_terms) - len(unexplained & claim_terms)) / len(claim_terms)

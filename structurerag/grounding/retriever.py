@@ -349,6 +349,14 @@ class StructureRetriever:
         """Index the ID maps of one document. Cheap; safe to call per document."""
         for feat_id, feature in hsf.composite_features.items():
             key = (doc_id, feat_id)
+            # An ID collision would silently reroute get_by_id to the wrong
+            # document. Fail loudly instead of overwriting.
+            existing = self._key_of.get(feat_id)
+            if existing is not None and existing != key:
+                raise ValueError(
+                    f"Feature ID '{feat_id}' is already registered for "
+                    f"document '{existing[0]}'"
+                )
             self._key_of[feat_id] = key
             if feature.feature_type == 'sentence':
                 self._sentences[key] = feature

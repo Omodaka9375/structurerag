@@ -51,7 +51,7 @@ def main():
     
     # View document statistics
     stats = rag.get_statistics()
-    print(f"\nKnowledge Base Statistics:")
+    print("\nKnowledge Base Statistics:")
     print(f"  Total documents: {stats['total_documents']}")
     print(f"  Total elementary features: {stats['total_elementary_features']}")
     print(f"  Total composite features: {stats['total_composite_features']}")
@@ -76,12 +76,12 @@ def main():
     print(f"Confidence: {answer.grounding_confidence:.2f}")
     
     if answer.citations:
-        print(f"\nCitations:")
+        print("\nCitations:")
         for i, citation in enumerate(answer.citations, 1):
             print(f"  [{i}] {citation.source_type}: {citation.content_snippet[:80]}...")
     
     if answer.hallucinated_segments:
-        print(f"\n[!] Unverified segments:")
+        print("\n[!] Unverified segments:")
         for segment in answer.hallucinated_segments:
             print(f"  - {segment.get('segment', 'Unknown')[:50]}...")
     
@@ -95,7 +95,7 @@ def main():
     print(f"Unverified Claims: {verification['unverified_claims']}")
     
     if verification['hallucinations']:
-        print(f"\n[!] Potential Hallucinations:")
+        print("\n[!] Potential Hallucinations:")
         for hallucination in verification['hallucinations']:
             print(f"  - {hallucination['claim'][:50]}... (confidence: {hallucination['confidence']:.2f})")
     

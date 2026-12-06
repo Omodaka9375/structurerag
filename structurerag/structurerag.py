@@ -60,10 +60,20 @@ class StructureRAG:
     def __init__(self, reranker: Optional[Any] = None):
         self.documents: Dict[str, HolisticStructuralForm] = {}
         self.reasoners: Dict[str, MultiHopReasoner] = {}
+        self._doc_counter = 0
 
         self.retriever = StructureRetriever({}, reranker=reranker)
         self.verifier = GroundingVerifier(retriever=self.retriever)
         self.citation_engine = CitationEngine(None)
+
+    def _next_doc_id(self) -> str:
+        """Monotonic auto ID. A plain ``len(documents) + 1`` reuses an ID
+        after remove_document and collides on the next add."""
+        while True:
+            self._doc_counter += 1
+            candidate = f"doc_{self._doc_counter}"
+            if candidate not in self.documents:
+                return candidate
 
     def add_document(self, content: str, document_id: str = None,
                      title: str = "") -> str:
@@ -78,7 +88,7 @@ class StructureRAG:
         Returns:
             The document ID
         """
-        doc_id = document_id or f"doc_{len(self.documents) + 1}"
+        doc_id = document_id or self._next_doc_id()
 
         if doc_id in self.documents:
             raise ValueError(f"Document '{doc_id}' already exists. Use a new ID or remove it first.")

@@ -800,3 +800,78 @@ class TestDocLevelScoring:
             b = rag.search_documents(q, top_k=5)
             assert [(r.feature_id, r.score) for r in a] == \
                    [(r.feature_id, r.score) for r in b], f"drift on {q!r}"
+
+
+# ── December 2026 bug sweep ──────────────────────────────────────────────
+
+
+class TestBugfixesDecember2026:
+    """Guards for the bugs found in the pre-publish review."""
+
+    def test_acronym_expansion_actually_fires(self):
+        """acronym_map keys were uppercased but the query lowercased first:
+        expansion could never match. Now 'RAG' expands."""
+        from structurerag.semantic import create_default_phrase_matcher
+        matcher = create_default_phrase_matcher()
+        normalized, replacements = matcher.normalize_query("What is RAG?")
+        assert ("rag", "retrieval augmented generation") in replacements
+
+    def test_acronym_replacement_respects_word_boundaries(self):
+        """        Substring replace corrupted 'storage' into a broken word via 'rag'."""
+        from structurerag.semantic import create_default_phrase_matcher
+        matcher = create_default_phrase_matcher()
+        for text in ("storage", "training", "html"):
+            normalized, replacements = matcher.normalize_query(text)
+            assert replacements == [], f"{text!r} was corrupted: {normalized!r}"
+            assert normalized == text
+
+    def test_antonym_check_ignores_substring_hits(self):
+        """'breakfast' contains 'fast' as a substring and must not count as
+        the antonym pair member."""
+        from structurerag.grounding.verifier import GroundingVerifier
+        verifier = GroundingVerifier.__new__(GroundingVerifier)
+        # 'fast' only appears inside 'breakfast': not an asserted member.
+        assert verifier._has_conflict(
+            "Breakfast was served at noon.", "The process is slow.") is False
+
+    def test_negation_must_cover_shared_content(self):
+        """A negation aimed at an unrelated clause must not veto the claim."""
+        from structurerag.grounding.verifier import GroundingVerifier
+        verifier = GroundingVerifier.__new__(GroundingVerifier)
+        # Old code: any negation word on one side only -> conflict.
+        assert verifier._has_conflict(
+            "The charger is fast and the kit has no case included.",
+            "The charger is fast.") is False
+        # Real contradiction still caught: the negation covers 'fast'.
+        assert verifier._has_conflict(
+            "The charger is fast.",
+            "There is no fast charger.") is True
+
+    def test_repeated_sentences_get_their_own_offsets(self):
+        """text.find() without a cursor mapped every repeat to the first
+        occurrence."""
+        from structurerag.grounding.verifier import GroundingVerifier
+        verifier = GroundingVerifier.__new__(GroundingVerifier)
+        text = "The turbine spins fast. The turbine spins fast."
+        claims = verifier._extract_claims(text, "sentence")
+        assert len(claims) == 2
+        assert claims[0].start_pos == 0
+        assert claims[1].start_pos == len("The turbine spins fast. ")
+
+    def test_auto_document_id_never_reused_after_remove(self):
+        """doc_{len(documents)+1} collided after a remove_document."""
+        rag = StructureRAG()
+        first = rag.add_document("Coffee brewing basics.")
+        rag.remove_document(first)
+        second = rag.add_document("Tea steeping basics.")
+        assert second != first
+        assert second in rag.documents
+
+    def test_expand_query_order_is_deterministic(self):
+        """expand_term returns a set; unsorted iteration order follows the
+        hash seed and varies between processes."""
+        expander = SemanticExpander()
+        expander.add_synonym("retrieval", "search")
+        expander.add_synonym("retrieval", "locate")
+        _, expansion_map = expander.expand_query("retrieval")
+        assert expansion_map["retrieval"] == sorted(expansion_map["retrieval"])

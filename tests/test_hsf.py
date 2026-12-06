@@ -10,7 +10,7 @@ from structurerag.core.hsf import (
     CompositeFeature,
     HolisticStructuralForm
 )
-from structurerag.core.builder import StructureBuilder, PatternMiner
+from structurerag.core.builder import StructureBuilder
 from structurerag.grounding.retriever import StructureRetriever
 
 
@@ -197,8 +197,8 @@ class TestStructureBuilder:
         builder = StructureBuilder()
         
         text = "Short text. Another sentence. Third one."
-        hsf = builder.build(text)
-        
+        builder.build(text)
+
         stats = builder.get_structure_stats()
         assert 'total_elementary' in stats
         assert 'total_composite' in stats

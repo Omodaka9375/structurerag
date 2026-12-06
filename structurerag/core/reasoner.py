@@ -8,8 +8,9 @@ Enables reasoning through the HSF hierarchy:
 - Support multi-hop queries (A implies B, B implies C, therefore A implies C)
 """
 
-from typing import List, Dict, Optional, Set, Tuple, Any
-from dataclasses import dataclass, field
+import re
+from typing import List, Dict, Set, Tuple, Any
+from dataclasses import dataclass
 from collections import defaultdict, deque
 
 from .hsf import HolisticStructuralForm, CompositeFeature, ElementaryFeature
@@ -186,8 +187,9 @@ class MultiHopReasoner:
         if not self._built:
             self.build()
         
-        # Tokenize query
-        query_terms = query.lower().split()
+        # Tokenize query. Regex word tokens: str.split keeps punctuation
+        # attached, so 'scoring.' never matched the concept index.
+        query_terms = re.findall(r'\b\w+\b', query.lower())
         
         # Find concept locations
         all_locations = []

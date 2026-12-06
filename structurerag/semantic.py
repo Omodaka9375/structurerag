@@ -87,9 +87,12 @@ class SemanticExpander:
         expanded_terms = []
         expansion_map = {}
         for token in tokens:
-            expansions = self.expand_term(token, context)
+            # sorted() makes the expansion order deterministic across
+            # processes: expand_term returns a set, whose iteration order
+            # follows the hash seed.
+            expansions = sorted(self.expand_term(token, context))
             expanded_terms.extend(expansions)
-            expansion_map[token] = list(expansions)
+            expansion_map[token] = expansions
         seen = set()
         unique = []
         for term in expanded_terms:
@@ -164,7 +167,9 @@ class PhraseMatcher:
         )
 
     def add_acronym(self, full_form: str, acronym: str):
-        self.acronym_map[acronym.upper()] = full_form.lower()
+        # Keys are stored lowercased: queries are lowercased before lookup,
+        # so an uppercase key could never match (see normalize_query).
+        self.acronym_map[acronym.lower()] = full_form.lower()
         self.full_to_acronym[full_form.lower()] = acronym.upper()
 
     def find_patterns(self, text: str) -> List[Tuple[str, str, float]]:
@@ -182,18 +187,26 @@ class PhraseMatcher:
         matches.sort(key=lambda x: (self.patterns[x[0]].priority, x[2]), reverse=True)
         return matches
 
+    @staticmethod
+    def _replace_whole_word(text: str, term: str, replacement: str) -> str:
+        """Replace ``term`` only at word boundaries ('rag' never hits 'storage')."""
+        return re.sub(rf'\b{re.escape(term)}\b', replacement, text)
+
     def normalize_query(self, query: str) -> Tuple[str, List[Tuple[str, str]]]:
-        # Expand acronyms first
+        # Expand acronyms first. Keys are lowercase and iterated in sorted
+        # order so the result is identical in every process, regardless of
+        # the hash seed.
         normalized = query.lower()
         replacements = []
-        for acronym, full_form in self.acronym_map.items():
-            if acronym in normalized:
-                normalized = normalized.replace(acronym, full_form)
+        for acronym in sorted(self.acronym_map):
+            full_form = self.acronym_map[acronym]
+            if re.search(rf'\b{re.escape(acronym)}\b', normalized):
+                normalized = self._replace_whole_word(normalized, acronym, full_form)
                 replacements.append((acronym, full_form))
         # Apply phrase patterns
         for original, canonical, _ in self.find_patterns(normalized):
-            if original in normalized and original != canonical:
-                normalized = normalized.replace(original, canonical)
+            if original != canonical and re.search(rf'\b{re.escape(original)}\b', normalized):
+                normalized = self._replace_whole_word(normalized, original, canonical)
                 replacements.append((original, canonical))
         return normalized, replacements
 

@@ -156,7 +156,7 @@ class TestLargeDocumentCollections:
         elem_features_size = sys.getsizeof(hsf.elementary_features)
         comp_features_size = sys.getsizeof(hsf.composite_features)
         
-        print(f"\nMemory Usage for 5000-sentence document:")
+        print("\nMemory Usage for 5000-sentence document:")
         print(f"  HSF object: {hsf_size / 1024:.2f}KB")
         print(f"  Elementary features: {elem_features_size / 1024:.2f}KB")
         print(f"  Composite features: {comp_features_size / 1024:.2f}KB")
@@ -245,7 +245,7 @@ class TestRealisticWorkloads:
             all_results.append(result)
         elapsed = time.time() - start
         
-        print(f"\nBatch Query Processing:")
+        print("\nBatch Query Processing:")
         print(f"  10 queries in {elapsed*1000:.2f}ms")
         print(f"  Average: {elapsed*100:.2f}ms per query")
         
@@ -271,7 +271,7 @@ class TestRealisticWorkloads:
         elapsed = time.time() - start
         
         avg_time = elapsed / iterations
-        print(f"\nRepeated Queries (50 iterations):")
+        print("\nRepeated Queries (50 iterations):")
         print(f"  Average time: {avg_time*1000:.2f}ms")
         
         # Subsequent queries should be fast due to cached index
@@ -288,7 +288,7 @@ class TestRealisticWorkloads:
         elapsed = time.time() - start
         
         avg_add_time = elapsed / len(docs)
-        print(f"\nDocument Addition:")
+        print("\nDocument Addition:")
         print(f"  20 documents in {elapsed*1000:.2f}ms")
         print(f"  Average: {avg_add_time*1000:.2f}ms per document")
         

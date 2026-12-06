@@ -90,7 +90,10 @@ class StructureReranker:
             SearchResult(
                 feature_id=r.feature_id, feature_type=r.feature_type,
                 content=r.content, score=s,
-                path=r.path, metadata=r.metadata
+                path=r.path,
+                # Keep the retrieval score around: the verifier reads it so
+                # its thresholds stay on the BM25 scale.
+                metadata={**r.metadata, 'bm25_score': r.score}
             )
             for r, s in scored[:top_k]
         ]
@@ -111,11 +114,8 @@ class CrossEncoderReranker:
 
     @staticmethod
     def is_available() -> bool:
-        try:
-            from sentence_transformers import CrossEncoder  # noqa: F401
-            return True
-        except ImportError:
-            return False
+        from importlib.util import find_spec
+        return find_spec("sentence_transformers") is not None
 
     def _load_model(self):
         if self._model is None:
@@ -151,7 +151,10 @@ class CrossEncoderReranker:
             SearchResult(
                 feature_id=r.feature_id, feature_type=r.feature_type,
                 content=r.content, score=1.0 / (1.0 + math.exp(-float(s))),
-                path=r.path, metadata=r.metadata
+                path=r.path,
+                # Keep the retrieval score around: the verifier reads it so
+                # its thresholds stay on the BM25 scale.
+                metadata={**r.metadata, 'bm25_score': r.score}
             )
             for r, s in scored[:top_k]
         ]

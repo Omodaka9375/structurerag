@@ -6,11 +6,8 @@ import pytest
 from structurerag.semantic import (
     SemanticExpander,
     PhraseMatcher,
-    SynonymGroup,
     create_default_expander,
-    create_default_phrase_matcher,
-    DEFAULT_SYNONYM_DICT,
-    DEFAULT_PATTERNS
+    create_default_phrase_matcher
 )
 from structurerag import StructureRAG
 from structurerag.grounding.retriever import StructureRetriever
@@ -183,11 +180,17 @@ class TestSemanticExpansionInRetriever:
         hsf = builder.build(text)
         retriever = StructureRetriever(hsf)
         
-        # Search without expansion
+        # Search without expansion: only literal word hits come back, no
+        # synonyms. Every result must share a query word with the corpus.
         results = retriever.search("find capabilities", use_semantic_expansion=False)
-        
-        # May not find results without synonym matching
-        # This is expected behavior
+        assert all(
+            "find" in r.content.lower() or "capabilities" in r.content.lower()
+            for r in results
+        )
+        # With expansion the synonym net can only add candidates, never drop
+        # the literal ones.
+        expanded = retriever.search("find capabilities", use_semantic_expansion=True)
+        assert len(expanded) >= len(results)
     
     def test_pattern_matching_in_retriever(self):
         """Test that pattern matching works in retriever."""
