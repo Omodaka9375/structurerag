@@ -1,0 +1,57 @@
+NLI rescue-layer probe - RAGTruth test split, first 300 samples (all Summary)
+2026-12-07
+
+Question: can a tiny local NLI cross-encoder separate paraphrase refusals
+from fabricated refusals, so the lexical gate's refusals can be lifted
+safely?
+
+Method (benchmarks/nli_probe.py):
+  1435 (premise, claim) pairs built exactly as the rescue layer judges them:
+  claim sentences refused by the salience gate, scored against each source
+  sentence sharing content words. Label: claim carries a gold hallucination
+  span (198) or not (1237). Pair set: benchmarks/data/nli_probe_pairs.json.
+
+Result - P(entailment), per model:
+
+  cross-encoder/nli-deberta-v3-xsmall
+    gold-hallucinated: median 0.987  mean 0.795
+    clean:             median 0.987  mean 0.841
+    best threshold:    P 15.9% R 36.9% F1 22.2%
+
+  cross-encoder/nli-deberta-v3-small
+    gold-hallucinated: median 0.993  mean 0.759
+    clean:             median 0.995  mean 0.806
+    best threshold:    P 17.9% R 24.7% F1 20.8%
+
+  cross-encoder/nli-MiniLM2-L6-H768
+    gold-hallucinated: median 0.956  mean 0.780
+    clean:             median 0.956  mean 0.811
+    best threshold:    P 13.8% R 47.5% F1 21.4%
+
+The two distributions are identical: no threshold separates them in either
+direction (using HIGH entailment to rescue is harmful, and using LOW
+entailment to flag is worse than the lexical gate).
+
+End-to-end check (benchmarks/ragtruth.py, same 300 samples):
+  baseline claim-level:            P 32.8% R 51.9% F1 40.2%
+  with rescue (threshold 0.85):    P 30.4% R 31.2% F1 30.8%
+
+Why: RAGTruth hallucinations are near-copies of real source sentences with
+unsupported insertions, and NLI models score the overlap. Top-scoring
+gold-hallucinated pairs (P(entailment), xsmall):
+
+  0.999  "more than 25,000 people ... have fought Ebola infections"
+      -> "... with over 10,000 fatalities."            (fatality count fabricated)
+  0.998  "more women came forward to talk about their experiences"
+      -> "a survey conducted by the Washington Post reveals that nearly
+          half of college women have experienced unwanted sexual
+          advances."                                   (survey fabricated)
+  0.998  "Miranda Lambert domination ."
+      -> "Miranda Lambert dominated the awards category, winning several
+          awards, including Entertainer of the Year."  (award fabricated)
+
+Verdict: measured negative. The NLI layer stays in the library as opt-in
+(nli=NLIRater()), off by default; the deterministic salience gate is the
+better discriminator for this data. For a rescue layer to work it would need
+a model sensitive to unsupported insertions in high-overlap pairs, which
+none of the tiny NLI checkpoints are.

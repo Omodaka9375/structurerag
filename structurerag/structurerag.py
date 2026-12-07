@@ -57,13 +57,14 @@ class StructureRAG:
         answer = rag.query("Your question here")
     """
 
-    def __init__(self, reranker: Optional[Any] = None):
+    def __init__(self, reranker: Optional[Any] = None,
+                 nli: Optional[Any] = None):
         self.documents: Dict[str, HolisticStructuralForm] = {}
         self.reasoners: Dict[str, MultiHopReasoner] = {}
         self._doc_counter = 0
 
         self.retriever = StructureRetriever({}, reranker=reranker)
-        self.verifier = GroundingVerifier(retriever=self.retriever)
+        self.verifier = GroundingVerifier(retriever=self.retriever, nli=nli)
         self.citation_engine = CitationEngine(None)
 
     def _next_doc_id(self) -> str:
@@ -335,7 +336,8 @@ class StructureRAG:
         # Scoping to documents means a scoped verifier: the corpus retriever is
         # reused, only the evidence window narrows.
         verifier = self.verifier if document_ids is None else GroundingVerifier(
-            retriever=self.retriever, document_ids=document_ids
+            retriever=self.retriever, document_ids=document_ids,
+            nli=self.verifier.nli
         )
         results = verifier.verify_text(answer)
 
@@ -362,6 +364,7 @@ class StructureRAG:
                     'spans': [s.to_dict() for s in result.spans],
                     'unverified_numbers': result.unverified_numbers,
                     'repair': result.repair,
+                    'nli_rescued': result.nli_rescued,
                 })
 
         return report

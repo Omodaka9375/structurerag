@@ -28,10 +28,17 @@ print(report["hallucinations"])  # caught: 'embeddings' is not in the corpus
 pip install -e .            # core, zero dependencies
 pip install -e .[pdf]       # + PDF loading
 pip install -e .[rerank]    # + cross-encoder reranking
+pip install -e .[nli]       # + optional NLI rescue layer (see below)
 pip install -e .[all]       # everything
 ```
 
-Python 3.10+. The core library has no dependencies. `sentence-transformers` is used only if you explicitly pass `reranker=CrossEncoderReranker()`.
+Python 3.10+. The core library has no dependencies. `sentence-transformers` is used only if you explicitly pass `reranker=CrossEncoderReranker()` or `nli=NLIRater()`.
+
+### NLI rescue layer (opt-in, measured negative on RAGTruth)
+
+`nli=NLIRater()` attaches a tiny local entailment cross-encoder that re-judges refused claims: if some source sentence *entails* the claim, the lexical refusal is lifted (paraphrase, not fabrication). Words only - numbers are never rescued. It is off by default and costs nothing when off.
+
+**Measured verdict (RAGTruth test split, 1435 refused-claim pairs):** it does not work. Three checkpoints (`nli-deberta-v3-xsmall`, `nli-deberta-v3-small`, `nli-MiniLM2-L6-H768`) give gold-hallucinated refusals a *median* P(entailment) of 0.96-0.99 - the same as clean refusals. A tiny NLI model scores paraphrase compatibility, and a hallucinated sentence is usually a near-copy of a real one with one unsupported insertion, which the model forgives: it scores "Over 25,000 people have fought Ebola infections" to "...with over 10,000 fatalities" at 0.999. Enabling the rescue on the first 300 samples moved claim-level F1 from 40.2 to 30.8. The deterministic salience gate is the better discriminator. Probe: `benchmarks/nli_probe.py`.
 
 ## What you get
 
