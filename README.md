@@ -132,7 +132,7 @@ Default recommendation: no reranker. The rule-based reranker hurts document rank
 
 ```bash
 pip install -e .[dev]
-python -m pytest tests/ -q            # 178 tests (+4 more with the mcp extra)
+python -m pytest tests/ -q            # 178 tests
 python benchmarks/benchmark.py --quick
 python benchmarks/ragtruth.py --limit 100
 python examples/basic_usage.py
@@ -153,30 +153,6 @@ That gap is the measured shape of the product boundary. The refusals our verifie
 
 ```bash
 python benchmarks/ragtruth.py          # full test split, ~2 min on CPU
-```
-
-## MCP server
-
-Give any MCP client (Claude Desktop, editors, agents) a persistent StructureRAG knowledge base over stdio:
-
-```bash
-pip install "structurerag[mcp]"
-structurerag-mcp --state ./srstate
-```
-
-Tools: `load_folder` (index every .txt/.pdf), `add_text`, `search`, `search_documents`, `verify` (spans, numbers, repair), `reconstruct`, `list_documents`, `stats`. Every indexed document persists as HSF JSON in the state directory and survives restarts.
-
-Example client config:
-
-```json
-{
-  "mcpServers": {
-    "structurerag": {
-      "command": "structurerag-mcp",
-      "args": ["--state", "C:/data/srstate"]
-    }
-  }
-}
 ```
 
 ## Limitations
