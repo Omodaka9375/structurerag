@@ -4,7 +4,7 @@ StructureRAG: Deterministic Retrieval-Augmented Generation via Holistic Structur
 Embedding-free retrieval with full traceability.
 """
 
-__version__ = "0.2.0"
+__version__ = "0.3.1"
 
 from .core.hsf import HolisticStructuralForm, ElementaryFeature, CompositeFeature
 from .core.builder import StructureBuilder, PatternMiner
