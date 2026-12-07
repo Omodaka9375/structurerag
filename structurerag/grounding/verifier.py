@@ -9,7 +9,6 @@ import re
 from typing import List, Dict, Optional, Set, Any
 from dataclasses import dataclass, field
 from ..core.hsf import HolisticStructuralForm
-from ..nli import NLIRater
 from ..semantic import SemanticExpander, create_default_expander
 from .retriever import StructureRetriever, SearchResult
 
@@ -62,14 +61,6 @@ class VerificationResult:
     spans: List[GroundingSpan] = field(default_factory=list)
     unverified_numbers: List[str] = field(default_factory=list)
     repair: Optional[Dict[str, Any]] = None
-    # True when the optional NLI rescue layer lifted a lexical refusal: the
-    # gate could not license every term, but an entailment model judged the
-    # best passage to entail the whole claim (a paraphrase, not a fabrication).
-    nli_rescued: bool = False
-    # Best entailment probability the rescue layer measured for this claim,
-    # when an NLI rater is attached and the lexical gate refused terms. None
-    # means the layer never scored the claim (no rater, or nothing refused).
-    nli_probability: Optional[float] = None
     # Offsets of the claim inside the verified text, so claim-relative spans
     # can be mapped back to the coordinates of the full response.
     claim_start_pos: int = 0
@@ -88,8 +79,6 @@ class VerificationResult:
             'spans': [s.to_dict() for s in self.spans],
             'unverified_numbers': self.unverified_numbers,
             'repair': self.repair,
-            'nli_rescued': self.nli_rescued,
-            'nli_probability': self.nli_probability,
             'claim_start_pos': self.claim_start_pos,
             'claim_end_pos': self.claim_end_pos,
         }
@@ -110,8 +99,7 @@ class GroundingVerifier:
     def __init__(self, hsf: Optional[HolisticStructuralForm] = None,
                  retriever: Optional['StructureRetriever'] = None,
                  document_ids: Optional[List[str]] = None,
-                 semantic_expander: Optional[SemanticExpander] = None,
-                 nli: Optional[NLIRater] = None):
+                 semantic_expander: Optional[SemanticExpander] = None):
         """
         Args:
             hsf: The knowledge base to verify against. Optional when
@@ -125,11 +113,6 @@ class GroundingVerifier:
             semantic_expander: Defines which paraphrases count as the same claim.
                 The retriever's own expander is reused when one is available, so
                 verification and retrieval agree on what a word means.
-            nli: Optional semantic rescue layer (see nli.NLIRater). When a
-                claim is refused by the lexical gate, the best available
-                passage is re-judged by a small local entailment model; a
-                high entailment probability lifts the refusal. Numbers are
-                never rescued: a different quantity is a different fact.
         """
         if hsf is None and retriever is None:
             raise ValueError("GroundingVerifier needs either hsf or retriever")
@@ -142,7 +125,6 @@ class GroundingVerifier:
             or getattr(self.retriever, 'semantic_expander', None)
             or create_default_expander()
         )
-        self.nli = nli
     
     @staticmethod
     def _relevance(result: SearchResult) -> float:
@@ -273,24 +255,6 @@ class GroundingVerifier:
         unexplained, best_vocab, best_result = self._best_passage_grounding(
             claim.text, supporting, salient_only=salient_only)
 
-        # Optional semantic rescue: only where the lexical gate refused, and
-        # only for words. If the best available passage *entails* the claim,
-        # the refusal was a paraphrase the synonym list did not know, not a
-        # fabrication. Numbers are never rescued - a different quantity is a
-        # different fact, and their deterministic check runs below.
-        rescued_terms: Set[str] = set()
-        nli_rescued = False
-        nli_probability: Optional[float] = None
-        if self.nli is not None and best_result is not None and unexplained:
-            premises = self._nli_premises(
-                claim.text, evidence_override, best_result)
-            nli_probability, _ = self.nli.best_entailment(
-                claim.text, premises)
-            if nli_probability >= self.nli.entail_threshold:
-                rescued_terms = set(unexplained)
-                unexplained = set()
-                nli_rescued = True
-
         corpus_sentences = None
         verified_numbers = None
         if salient_only and evidence_override is not None:
@@ -305,8 +269,7 @@ class GroundingVerifier:
                                 - set(unverified_numbers))
         spans = self._grounding_spans(claim.text, best_vocab,
                                       salient_only=salient_only,
-                                      verified_numbers=verified_numbers,
-                                      rescued_terms=rescued_terms)
+                                      verified_numbers=verified_numbers)
 
         confidence = self._calculate_confidence(claim, supporting, contradicting, unexplained)
         is_verified = (
@@ -350,8 +313,6 @@ class GroundingVerifier:
             spans=spans,
             unverified_numbers=unverified_numbers,
             repair=repair,
-            nli_rescued=nli_rescued,
-            nli_probability=nli_probability,
             claim_start_pos=claim.start_pos,
             claim_end_pos=claim.end_pos,
         )
@@ -475,10 +436,6 @@ class GroundingVerifier:
 
     # Bare numbers for the dedicated number check.
     _NUMBER_RE = re.compile(r"\b\d+(?:\.\d+)?\b")
-
-    # Cap on how many corpus sentences the NLI rescue scores per refused
-    # claim - one bounded batch, whatever the article length.
-    _NLI_MAX_PREMISES = 12
 
     @staticmethod
     def _canonicalize_numbers(text: str) -> str:
@@ -732,8 +689,7 @@ class GroundingVerifier:
     def _grounding_spans(self, claim_text: str,
                          evidence_vocab: Set[str],
                          salient_only: bool = False,
-                         verified_numbers: Optional[Set[str]] = None,
-                         rescued_terms: Optional[Set[str]] = None
+                         verified_numbers: Optional[Set[str]] = None
                          ) -> List[GroundingSpan]:
         """Mark the claim token by token: licensed by the best passage, or not.
 
@@ -753,14 +709,11 @@ class GroundingVerifier:
                 grounded = token in verified_numbers
             else:
                 licensed = bool(self._normalize_terms({token}) & evidence_vocab)
-                # A term the NLI rescue lifted counts as grounded: the best
-                # passage was judged to entail the whole claim. In auditing
-                # mode a paraphrased ordinary word is tolerated, not reported
-                # as ungrounded; numbers and proper nouns always count.
-                grounded = (licensed
-                            or token in (rescued_terms or set())
-                            or (salient_only
-                                and not self._is_salient(token, claim_text)))
+                # In auditing mode a paraphrased ordinary word is tolerated,
+                # not reported as ungrounded; numbers and proper nouns always
+                # count.
+                grounded = licensed or (salient_only
+                                        and not self._is_salient(token, claim_text))
             if runs and runs[-1][0] == grounded:
                 runs[-1][2] = match.end()
             else:
@@ -780,33 +733,6 @@ class GroundingVerifier:
             )
             for grounded, start, end, terms in runs
         ]
-
-    def _nli_premises(self, claim: str,
-                      evidence_override: Optional[SearchResult],
-                      best_result: SearchResult) -> List[str]:
-        """Passages the NLI rescue judges the claim against.
-
-        Claim-sized mode: the best supporting passage itself. Corpus-level
-        auditing mode: the individual sentences of the pooled corpus that
-        share at least one content word with the claim, most shared words
-        first - the sentences that could plausibly be the source of the
-        claim, capped so a long article costs one bounded batch. Entailment
-        is judged per sentence, never pooled across sentences, like every
-        other check in this library.
-        """
-        if evidence_override is None:
-            return [best_result.content]
-        claim_words = (self._tokenize_for_comparison(claim)
-                       - self._STOP_WORDS - set(self._extract_numbers(claim)))
-        scored = []
-        for i, sentence in enumerate(self._split_sentences(
-                evidence_override.content)):
-            words = self._tokenize_for_comparison(sentence) - self._STOP_WORDS
-            overlap = len(words & claim_words)
-            if overlap:
-                scored.append((-overlap, i, sentence))
-        scored.sort()
-        return [sentence for _, _, sentence in scored[:self._NLI_MAX_PREMISES]]
 
     @staticmethod
     def _split_sentences(text: str) -> List[str]:

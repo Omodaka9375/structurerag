@@ -50,8 +50,10 @@ gold-hallucinated pairs (P(entailment), xsmall):
       -> "Miranda Lambert dominated the awards category, winning several
           awards, including Entertainer of the Year."  (award fabricated)
 
-Verdict: measured negative. The NLI layer stays in the library as opt-in
-(nli=NLIRater()), off by default; the deterministic salience gate is the
-better discriminator for this data. For a rescue layer to work it would need
-a model sensitive to unsupported insertions in high-overlap pairs, which
-none of the tiny NLI checkpoints are.
+Verdict: measured negative. The layer was removed from the library
+(2026-12-07, same treatment as dense retrieval): no nli.py, no nli= param,
+no [nli] extra. The deterministic salience gate is the better discriminator
+for this data. This file and benchmarks/data/nli_probe_pairs.json are the
+record; a working rescue layer would need a model sensitive to unsupported
+insertions in high-overlap pairs, which none of the tiny NLI checkpoints
+are.

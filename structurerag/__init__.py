@@ -17,7 +17,6 @@ from .semantic import (
     SemanticExpander, PhraseMatcher, SynonymGroup,
     create_default_expander, create_default_phrase_matcher,
 )
-from .nli import NLIRater, DEFAULT_NLI_MODEL
 from .structurerag import StructureRAG, GroundedAnswer
 
 __all__ = [
@@ -46,8 +45,6 @@ __all__ = [
     "create_default_phrase_matcher",
     "StructureReranker",
     "CrossEncoderReranker",
-    "NLIRater",
-    "DEFAULT_NLI_MODEL",
 ]
 
 # Backwards compatibility aliases.

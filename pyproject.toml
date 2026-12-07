@@ -50,9 +50,6 @@ pdf = [
 rerank = [
     "sentence-transformers>=2.2.0",
 ]
-nli = [
-    "sentence-transformers>=2.2.0",
-]
 all = [
     "pdfplumber>=0.9",
     "pytest>=7.0",
