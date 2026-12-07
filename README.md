@@ -2,6 +2,8 @@
 
 **Deterministic retrieval-augmented generation with full source traceability. No embeddings. No vector database.**
 
+> Read the build story: [I built a RAG library with no AI models inside it. It still beat a neural baseline.](https://omodaka9375.github.io/portfolio/#/blog/structurerag-no-models-inside)
+
 StructureRAG turns text into a hierarchical structure (document > sentence > word), indexes it with BM25, and can verify any claim against it. Every result carries its exact source path and character offsets. Same corpus, same query, same answer, every time.
 
 ```python
